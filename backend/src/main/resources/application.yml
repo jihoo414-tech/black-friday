@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: black-friday
+  datasource:
+    url: jdbc:mysql://localhost:3306/black_friday
+    username: black_friday
+    password: black_friday
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 스키마는 Flyway가 만든다
