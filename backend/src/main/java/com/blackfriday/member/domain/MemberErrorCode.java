@@ -1,9 +1,9 @@
-package com.blackfriday.member;
+package com.blackfriday.member.domain;
 
 import com.blackfriday.global.web.ErrorCode;
 import org.springframework.http.HttpStatus;
 
-enum MemberErrorCode implements ErrorCode {
+public enum MemberErrorCode implements ErrorCode {
 
 	DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
 	/** 이메일이 없는 경우와 비밀번호가 틀린 경우를 나누지 않는다. 나누면 가입 여부가 드러난다. */
