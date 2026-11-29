@@ -1,14 +1,8 @@
 spring:
   application:
     name: black-friday
-  datasource:
-    url: jdbc:mysql://localhost:3306/black_friday
-    username: black_friday
-    password: black_friday
-  data:
-    redis:
-      host: localhost
-      port: 6379
+  profiles:
+    default: local # 프로필을 주지 않고 실행하면 local로 뜬다
   jpa:
     open-in-view: false
     hibernate:
