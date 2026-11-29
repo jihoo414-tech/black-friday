@@ -18,6 +18,8 @@ public class MemberService {
 
 	@Transactional
 	public Member signup(String email, String password) {
-		return memberRepository.save(Member.customer(email, passwordEncoder.encode(password), clock.instant()));
+		String passwordHash = passwordEncoder.encode(password);
+		Member member = Member.customer(email, passwordHash, clock.instant());
+		return memberRepository.save(member);
 	}
 }
