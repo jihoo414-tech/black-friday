@@ -1,5 +1,6 @@
-package com.blackfriday;
+package com.blackfriday.global.clock;
 
+import com.blackfriday.ApiTest;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
