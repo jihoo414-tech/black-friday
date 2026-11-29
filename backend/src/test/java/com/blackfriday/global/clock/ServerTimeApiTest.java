@@ -1,7 +1,8 @@
-package com.blackfriday;
+package com.blackfriday.global.clock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.blackfriday.ApiTest;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;

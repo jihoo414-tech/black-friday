@@ -1,4 +1,4 @@
-package com.blackfriday;
+package com.blackfriday.global.clock;
 
 import java.time.Clock;
 import java.time.Instant;
