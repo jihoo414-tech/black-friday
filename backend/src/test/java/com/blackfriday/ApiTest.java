@@ -20,7 +20,7 @@ public abstract class ApiTest {
 	@LocalServerPort
 	int port;
 
-	//
+	//http 요청을 전송/응답 검증
 	protected RestTestClient api;
 
 	private boolean serverTimeChanged;
