@@ -1,0 +1,2 @@
+# 테스트. DB, Redis 접속 정보는 Testcontainers(@ServiceConnection)가 넣어 준다
+# 이 프로필에서만 시각 설정 API(/api/test/clock)가 열린다

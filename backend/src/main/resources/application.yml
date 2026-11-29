@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: black-friday
+  profiles:
+    default: local # 프로필을 주지 않고 실행하면 local로 뜬다
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 스키마는 Flyway가 만든다
