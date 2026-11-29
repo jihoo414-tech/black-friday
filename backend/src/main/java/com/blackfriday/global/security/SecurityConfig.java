@@ -1,21 +1,22 @@
 package com.blackfriday.global.security;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /** 요청 입구의 역할 검사 (ADR-011). "자기 데이터만" 검사는 각 모듈이 한다. */
 @Configuration
 class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http,
+			@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) throws Exception {
 		return http
 				.csrf(AbstractHttpConfigurer::disable) // SameSite=Lax 쿠키로 막는다 (ADR-014)
 
@@ -33,7 +34,10 @@ class SecurityConfig {
 						.requestMatchers("/api/operator/**").hasRole("OPERATOR")
 						.anyRequest().authenticated())
 
-				.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+				// 필터에서 난 401/403도 GlobalExceptionHandler가 같은 응답 형식으로 쓴다 (ADR-015)
+				.exceptionHandling(e -> e
+						.authenticationEntryPoint((request, response, ex) -> resolver.resolveException(request, response, null, ex))
+						.accessDeniedHandler((request, response, ex) -> resolver.resolveException(request, response, null, ex)))
 				.build();
 	}
 }

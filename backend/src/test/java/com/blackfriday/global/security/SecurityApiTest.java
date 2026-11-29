@@ -9,7 +9,10 @@ class SecurityApiTest extends ApiTest {
 	void 비회원이_로그인이_필요한_API를_부르면_401이다() {
 		api.get().uri("/api/orders")
 				.exchange()
-				.expectStatus().isUnauthorized();
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("UNAUTHORIZED");
 	}
 
 	@Test
