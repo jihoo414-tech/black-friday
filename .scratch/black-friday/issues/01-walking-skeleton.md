@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Java 21 + Spring Boot + Spring Modulith 앱이 뜨고, 명세의 모듈 10개(가격, 재고, 쿠폰, 주문, 장바구니, 결제, 판매 집계, 카탈로그, 대기열, 회원)가 빈 모듈로 존재한다 (ADR-001, 002, 008)
 - [x] Spring Modulith 모듈 경계 검사 테스트가 통과한다
