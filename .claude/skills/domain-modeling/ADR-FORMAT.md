@@ -1,68 +1,50 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `ADR-001-slug.md`, `ADR-002-slug.md`, etc. The slug is short kebab-case English (e.g. `ADR-001-modular-monolith.md`).
+ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
-
-Write ADRs in Korean. They are read by people (reviewers, interviewers), so keep them readable: tables and short sentences, one page at most.
 
 ## Template
 
 ```md
-# ADR-{NNN}. {결정을 한 줄로}
+# {Short title of the decision}
 
-| 항목 | 내용 |
-|---|---|
-| 상태 | 제안됨 / 승인됨 / 대체됨 (ADR-NNN) |
-| 날짜 | YYYY-MM-DD |
-| 관련 | PRD 요구사항 ID, 관련 ADR |
-
-## 맥락
-{왜 이 결정이 필요한가. 관련 PRD 요구사항과 제약. 3~5문장.}
-
-## 고려한 대안
-| 기준 | A. ... | B. ... | C. ... |
-|---|---|---|---|
-| {판단 기준 1} | | | |
-| {판단 기준 2} | | | |
-
-{각 대안의 핵심 장단점을 1~2줄씩.}
-
-## 결정
-**{선택한 대안}**을 택한다. {핵심 근거 2~3개.}
-
-## 결과
-- **장점**: {이 결정으로 얻는 것}
-- **단점**: {감수하는 것}
-- **후속 과제**: {이 결정 때문에 생기는 할 일, 측정할 것}
+{1-3 sentences: what's the context, what did we decide, and why.}
 ```
 
-## Rules
+That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why*, not in filling out sections.
 
-- **고려한 대안** is always required, with at least two alternatives compared on the same criteria.
-- The user makes the final decision. Present a recommendation with reasons, then wait for the user's choice before writing **결정**.
-- Once accepted, an ADR is not edited. If the decision changes, write a new ADR and mark the old one `대체됨 (ADR-NNN)`.
+## Optional sections
+
+Only include these when they add genuine value. Most ADRs won't need them.
+
+- **Considered Options**: only when the rejected alternatives are worth remembering
+- **Consequences**: only when non-obvious downstream effects need to be called out
+
+## When a decision changes
+
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_. When the code moves on from an ADR, write a new ADR for the new decision, list the old approach in its Considered Options ("we did this, and dropped it, because..."), and delete the old ADR. Git keeps it. Also delete any ADR that fails the bar below.
 
 ## Numbering
 
 Scan `docs/adr/` for the highest existing number and increment by one.
 
-## When to write an ADR
+## When to offer an ADR
 
-Every ADR candidate listed in `docs/PRD.md` section 9 gets an ADR.
-
-For other decisions, offer an ADR when all three are true:
+All three of these must be true:
 
 1. **Hard to reverse**: the cost of changing your mind later is meaningful
-2. **Surprising without context**: a future reader will look at the code and wonder "why did they do it this way?"
+2. **Surprising without context**: a future reader will look at the code and wonder "why on earth did they do it this way?"
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+
+If a decision is easy to reverse, skip it: you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing."
 
 ### What qualifies
 
-- **Architectural shape.** "We're using a modular monolith."
-- **Integration patterns between contexts.** "Ordering and Inventory communicate via domain events, not direct calls."
-- **Technology choices that carry lock-in.** Database, message bus, auth provider, deployment target.
-- **Boundary and scope decisions.** "Price is owned by the Pricing context; other contexts reference products by ID only."
-- **Deliberate deviations from the obvious path.** Anything where a reasonable reader would assume the opposite.
-- **Constraints not visible in the code.**
-- **Rejected alternatives when the rejection is non-obvious.**
+- **Architectural shape.** "We're using a monorepo." "The write model is event-sourced, the read model is projected into Postgres."
+- **Integration patterns between contexts.** "Ordering and Billing communicate via domain events, not synchronous HTTP."
+- **Technology choices that carry lock-in.** Database, message bus, auth provider, deployment target. Not every library: just the ones that would take a quarter to swap out.
+- **Boundary and scope decisions.** "Customer data is owned by the Customer context; other contexts reference it by ID only." The explicit no-s are as valuable as the yes-s.
+- **Deliberate deviations from the obvious path.** "We're using manual SQL instead of an ORM because X." Anything where a reasonable reader would assume the opposite. These stop the next engineer from "fixing" something that was deliberate.
+- **Constraints not visible in the code.** "We can't use AWS because of compliance requirements." "Response times must be under 200ms because of the partner API contract."
+- **Rejected alternatives when the rejection is non-obvious.** If you considered GraphQL and picked REST for subtle reasons, record it; otherwise someone will suggest GraphQL again in six months.
