@@ -62,4 +62,14 @@ dependencyManagement {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// 앱 로그 대신 실패 원인과 클래스별 결과만 보이게 한다
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
+	afterSuite { desc, result ->
+		if (desc.className != null) {
+			println "${result.resultType} ${desc.className} (${result.testCount} tests, ${result.failedTestCount} failed)"
+		}
+	}
 }
