@@ -30,7 +30,7 @@ class AuthController {
 		return ApiResponse.ok(new SignupResponse(member.getId(), member.getEmail()));
 	}
 
-	record SignupRequest(@NotBlank @Email String email, @NotNull @Size(min = 8) String password) {
+	record SignupRequest(@NotBlank @Email String email, @NotNull @Size(min = 8) @MaxBytes(72) String password) {
 	}
 
 	record SignupResponse(Long id, String email) {

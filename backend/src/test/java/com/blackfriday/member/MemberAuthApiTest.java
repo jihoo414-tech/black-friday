@@ -73,6 +73,15 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.fields[0].field").isEqualTo("password");
 	}
 
+	@Test
+	void 비밀번호가_72바이트를_넘으면_400이다() {
+		signup(UUID.randomUUID() + "@test.com", "a".repeat(73))
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT")
+				.jsonPath("$.error.fields[0].field").isEqualTo("password");
+	}
+
 	private ResponseSpec signup(String email, String password) {
 		return api.post().uri("/api/auth/signup")
 				.contentType(MediaType.APPLICATION_JSON)
