@@ -2,7 +2,7 @@ package com.blackfriday.member.presentation;
 
 import com.blackfriday.global.web.ApiResponse;
 import com.blackfriday.member.application.MemberService;
-import com.blackfriday.member.domain.Member;
+import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.presentation.dto.LoginRequest;
 import com.blackfriday.member.presentation.dto.LoginResponse;
 import com.blackfriday.member.presentation.dto.SignupRequest;
@@ -26,13 +26,13 @@ class AuthController {
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	ApiResponse<SignupResponse> signup(@Valid @RequestBody SignupRequest request) {
-		Member member = memberService.signup(request.email(), request.password());
-		return ApiResponse.ok(new SignupResponse(member.getId(), member.getEmail()));
+		MemberResult result = memberService.signup(request.email(), request.password());
+		return ApiResponse.ok(SignupResponse.from(result));
 	}
 
 	@PostMapping("/login")
 	ApiResponse<LoginResponse> login(@RequestBody LoginRequest request) {
-		Member member = memberService.login(request.email(), request.password());
-		return ApiResponse.ok(new LoginResponse(member.getId(), member.getEmail(), member.getRole()));
+		MemberResult result = memberService.login(request.email(), request.password());
+		return ApiResponse.ok(LoginResponse.from(result));
 	}
 }

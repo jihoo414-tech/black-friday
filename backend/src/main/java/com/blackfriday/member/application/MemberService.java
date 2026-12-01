@@ -1,6 +1,7 @@
 package com.blackfriday.member.application;
 
 import com.blackfriday.global.web.BusinessException;
+import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.Member;
 import com.blackfriday.member.domain.MemberErrorCode;
 import com.blackfriday.member.domain.MemberRepository;
@@ -20,22 +21,23 @@ public class MemberService {
 	private final Clock clock;
 
 	@Transactional
-	public Member signup(String email, String password) {
+	public MemberResult signup(String email, String password) {
 		if (memberRepository.existsByEmail(email)) {
 			throw new BusinessException(MemberErrorCode.DUPLICATE_EMAIL);
 		}
 		String passwordHash = passwordEncoder.encode(password);
 		Member member = Member.customer(email, passwordHash, clock.instant());
-		return memberRepository.save(member);
+		Member saved = memberRepository.save(member);
+		return MemberResult.from(saved);
 	}
 
 	@Transactional(readOnly = true)
-	public Member login(String email, String password) {
+	public MemberResult login(String email, String password) {
 		Member member = memberRepository.findByEmail(email)
 				.orElseThrow(() -> new BusinessException(MemberErrorCode.INVALID_CREDENTIALS));
 		if (!passwordEncoder.matches(password, member.getPasswordHash())) {
 			throw new BusinessException(MemberErrorCode.INVALID_CREDENTIALS);
 		}
-		return member;
+		return MemberResult.from(member);
 	}
 }
