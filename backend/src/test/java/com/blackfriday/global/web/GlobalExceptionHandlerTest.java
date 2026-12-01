@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 class GlobalExceptionHandlerTest {
 
@@ -11,7 +12,7 @@ class GlobalExceptionHandlerTest {
 
 	@Test
 	void 규칙_위반은_에러_코드의_상태와_메시지로_응답한다() {
-		var response = handler.handleBusiness(new BusinessException(TestErrorCode.SOLD_OUT));
+		ResponseEntity<ApiResponse<Void>> response = handler.handleBusiness(new BusinessException(TestErrorCode.SOLD_OUT));
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 		assertThat(response.getBody().success()).isFalse();
@@ -21,7 +22,7 @@ class GlobalExceptionHandlerTest {
 
 	@Test
 	void 예상하지_못한_예외는_내부_메시지를_숨기고_500이다() {
-		var response = handler.handleUnexpected(new IllegalStateException("db password=secret"));
+		ResponseEntity<ApiResponse<Void>> response = handler.handleUnexpected(new IllegalStateException("db password=secret"));
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
 		assertThat(response.getBody().error().code()).isEqualTo("INTERNAL_ERROR");

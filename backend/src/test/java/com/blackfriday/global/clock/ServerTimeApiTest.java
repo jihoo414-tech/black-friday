@@ -13,7 +13,7 @@ class ServerTimeApiTest extends ApiTest {
 
 	@Test
 	void 서버_시각을_돌려준다() {
-		var body = api.get().uri("/api/server-time")
+		ApiResponse<ServerTime> body = api.get().uri("/api/server-time")
 				.exchange()
 				.expectStatus().isOk()
 				.expectBody(new ParameterizedTypeReference<ApiResponse<ServerTime>>() {

@@ -2,6 +2,7 @@ package com.blackfriday.member.presentation;
 
 import com.blackfriday.global.web.ApiResponse;
 import com.blackfriday.member.application.MemberService;
+import com.blackfriday.member.domain.Member;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +21,7 @@ class AuthController {
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	ApiResponse<SignupResponse> signup(@RequestBody SignupRequest request) {
-		var member = memberService.signup(request.email(), request.password());
+		Member member = memberService.signup(request.email(), request.password());
 		return ApiResponse.ok(new SignupResponse(member.getId(), member.getEmail()));
 	}
 
