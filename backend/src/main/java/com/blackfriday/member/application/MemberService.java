@@ -28,4 +28,14 @@ public class MemberService {
 		Member member = Member.customer(email, passwordHash, clock.instant());
 		return memberRepository.save(member);
 	}
+
+	@Transactional(readOnly = true)
+	public Member login(String email, String password) {
+		Member member = memberRepository.findByEmail(email)
+				.orElseThrow(() -> new BusinessException(MemberErrorCode.INVALID_CREDENTIALS));
+		if (!passwordEncoder.matches(password, member.getPasswordHash())) {
+			throw new BusinessException(MemberErrorCode.INVALID_CREDENTIALS);
+		}
+		return member;
+	}
 }

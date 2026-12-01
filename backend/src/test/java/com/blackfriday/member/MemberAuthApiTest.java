@@ -82,8 +82,41 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.fields[0].field").isEqualTo("password");
 	}
 
+	@Test
+	void 가입한_이메일과_비밀번호로_로그인하면_200과_회원_정보를_돌려준다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+
+		login(email, "password123")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(true)
+				.jsonPath("$.data.id").isNumber()
+				.jsonPath("$.data.email").isEqualTo(email)
+				.jsonPath("$.data.role").isEqualTo("CUSTOMER");
+	}
+
+	@Test
+	void 비밀번호가_틀리면_401이다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+
+		login(email, "wrong-password")
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_CREDENTIALS");
+	}
+
 	private ResponseSpec signup(String email, String password) {
 		return api.post().uri("/api/auth/signup")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("email", email, "password", password))
+				.exchange();
+	}
+
+	private ResponseSpec login(String email, String password) {
+		return api.post().uri("/api/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(Map.of("email", email, "password", password))
 				.exchange();

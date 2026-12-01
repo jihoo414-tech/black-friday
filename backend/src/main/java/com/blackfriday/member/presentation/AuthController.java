@@ -3,11 +3,11 @@ package com.blackfriday.member.presentation;
 import com.blackfriday.global.web.ApiResponse;
 import com.blackfriday.member.application.MemberService;
 import com.blackfriday.member.domain.Member;
+import com.blackfriday.member.presentation.dto.LoginRequest;
+import com.blackfriday.member.presentation.dto.LoginResponse;
+import com.blackfriday.member.presentation.dto.SignupRequest;
+import com.blackfriday.member.presentation.dto.SignupResponse;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,9 +30,9 @@ class AuthController {
 		return ApiResponse.ok(new SignupResponse(member.getId(), member.getEmail()));
 	}
 
-	record SignupRequest(@NotBlank @Email String email, @NotNull @Size(min = 8) @MaxBytes(72) String password) {
-	}
-
-	record SignupResponse(Long id, String email) {
+	@PostMapping("/login")
+	ApiResponse<LoginResponse> login(@RequestBody LoginRequest request) {
+		Member member = memberService.login(request.email(), request.password());
+		return ApiResponse.ok(new LoginResponse(member.getId(), member.getEmail(), member.getRole()));
 	}
 }

@@ -1,4 +1,4 @@
-package com.blackfriday.member.presentation;
+package com.blackfriday.member.presentation.dto;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;

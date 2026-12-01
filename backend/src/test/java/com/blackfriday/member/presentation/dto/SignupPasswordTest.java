@@ -1,8 +1,7 @@
-package com.blackfriday.member.presentation;
+package com.blackfriday.member.presentation.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.blackfriday.member.presentation.AuthController.SignupRequest;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
