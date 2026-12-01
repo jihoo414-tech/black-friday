@@ -221,6 +221,21 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.code").isEqualTo("UNAUTHORIZED");
 	}
 
+	@Test
+	void 고객이_운영자_API를_부르면_403이다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String accessToken = accessTokenOf(email, "password123");
+
+		api.get().uri("/api/operator/any")
+				.cookie("access_token", accessToken)
+				.exchange()
+				.expectStatus().isForbidden()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("FORBIDDEN");
+	}
+
 	private String accessTokenOf(String email, String password) {
 		return login(email, password)
 				.returnResult(Void.class)
