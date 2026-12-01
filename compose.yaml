@@ -18,6 +18,8 @@ services:
       REDIS_HOST: ${REDIS_HOST:?}
       REDIS_PORT: ${REDIS_PORT:?}
       JWT_SECRET: ${JWT_SECRET:?}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:?}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?}
     healthcheck:
       # DB, Redis 연결까지 확인한다
       test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]

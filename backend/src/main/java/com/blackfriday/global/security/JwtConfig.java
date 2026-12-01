@@ -12,6 +12,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.web.util.WebUtils;
 import jakarta.servlet.http.Cookie;
@@ -46,5 +48,16 @@ class JwtConfig {
 			Cookie cookie = WebUtils.getCookie(request, AccessTokenIssuer.COOKIE_NAME);
 			return cookie == null ? null : cookie.getValue();
 		};
+	}
+
+	/** 토큰의 role 클레임(CUSTOMER, OPERATOR)을 hasRole()이 보는 ROLE_ 권한으로 바꾼다. 기본값은 scope 클레임을 본다. */
+	@Bean
+	JwtAuthenticationConverter jwtAuthenticationConverter() {
+		JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+		authoritiesConverter.setAuthoritiesClaimName("role");
+		authoritiesConverter.setAuthorityPrefix("ROLE_");
+		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+		converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+		return converter;
 	}
 }

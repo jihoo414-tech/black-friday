@@ -4,5 +4,8 @@
 blackfriday:
   jwt:
     secret: local-dev-secret-change-me-32bytes-or-more!! # 개발용. 32바이트 이상
+  operator:
+    email: operator@test.com
+    password: operator-password
   cookie:
     secure: false # http라서 Secure 쿠키는 브라우저가 저장하지 않는다

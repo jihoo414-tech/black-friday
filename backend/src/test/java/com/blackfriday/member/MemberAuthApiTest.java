@@ -236,6 +236,17 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.code").isEqualTo("FORBIDDEN");
 	}
 
+	@Test
+	void 설정값으로_만든_운영자는_운영자_API의_역할_검사를_통과한다() {
+		String accessToken = accessTokenOf("operator@test.com", "operator-password");
+
+		// shortcut: 운영자 API가 아직 없어 역할 검사를 통과하면 404다. 05 티켓에서 운영자 API가 생기면 그 API로 바꾼다
+		api.get().uri("/api/operator/any")
+				.cookie("access_token", accessToken)
+				.exchange()
+				.expectStatus().isNotFound();
+	}
+
 	private String accessTokenOf(String email, String password) {
 		return login(email, password)
 				.returnResult(Void.class)
