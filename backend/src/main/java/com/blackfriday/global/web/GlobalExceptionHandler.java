@@ -1,6 +1,7 @@
 package com.blackfriday.global.web;
 
 import com.blackfriday.global.web.ApiResponse.InvalidField;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -42,7 +43,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-		var fields = e.getBindingResult().getFieldErrors().stream()
+		List<InvalidField> fields = e.getBindingResult().getFieldErrors().stream()
 				.map(error -> new InvalidField(error.getField(), error.getDefaultMessage()))
 				.toList();
 		return ResponseEntity.status(status).headers(headers)
