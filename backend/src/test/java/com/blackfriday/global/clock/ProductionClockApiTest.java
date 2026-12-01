@@ -4,8 +4,10 @@ import com.blackfriday.ApiTest;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 @ActiveProfiles(value = "prod", inheritProfiles = false)
+@TestPropertySource(properties = "JWT_SECRET=prod-test-secret-at-least-32-bytes-long!!") // 운영은 환경 변수로 받는다
 class ProductionClockApiTest extends ApiTest {
 
 	@Test

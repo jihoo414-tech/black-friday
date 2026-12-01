@@ -1,2 +1,8 @@
 # 테스트. DB, Redis 접속 정보는 Testcontainers(@ServiceConnection)가 넣어 준다
 # 이 프로필에서만 시각 설정 API(/api/test/clock)가 열린다
+
+blackfriday:
+  jwt:
+    secret: local-dev-secret-change-me-32bytes-or-more!! # 개발용. 32바이트 이상
+  cookie:
+    secure: false # http라서 Secure 쿠키는 브라우저가 저장하지 않는다

@@ -1,5 +1,6 @@
 package com.blackfriday.member.presentation;
 
+import com.blackfriday.global.security.AccessTokenIssuer;
 import com.blackfriday.global.web.ApiResponse;
 import com.blackfriday.member.application.MemberService;
 import com.blackfriday.member.application.dto.MemberResult;
@@ -9,7 +10,10 @@ import com.blackfriday.member.presentation.dto.SignupRequest;
 import com.blackfriday.member.presentation.dto.SignupResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
 
 	private final MemberService memberService;
+	private final AccessTokenIssuer accessTokenIssuer;
 
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
@@ -31,8 +36,11 @@ class AuthController {
 	}
 
 	@PostMapping("/login")
-	ApiResponse<LoginResponse> login(@RequestBody LoginRequest request) {
+	ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody LoginRequest request) {
 		MemberResult result = memberService.login(request.email(), request.password());
-		return ApiResponse.ok(LoginResponse.from(result));
+		ResponseCookie cookie = accessTokenIssuer.issue(result.id(), result.role().name());
+		return ResponseEntity.ok()
+				.header(HttpHeaders.SET_COOKIE, cookie.toString())
+				.body(ApiResponse.ok(LoginResponse.from(result)));
 	}
 }

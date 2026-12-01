@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
@@ -138,6 +139,21 @@ class MemberAuthApiTest extends ApiTest {
 				.expectStatus().isUnauthorized()
 				.expectBody()
 				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_CREDENTIALS");
+	}
+
+	@Test
+	void 로그인하면_접근_토큰을_httpOnly_쿠키로_받는다(){
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+
+		login(email, "password123")
+				.expectStatus().isOk()
+				.expectCookie().exists("access_token")
+				.expectCookie().httpOnly("access_token", true)
+				.expectCookie().sameSite("access_token", "Lax")
+				.expectCookie().path("access_token", "/")
+				.expectCookie().maxAge("access_token", Duration.ofMinutes(30));
+
 	}
 
 	private ResponseSpec signup(String email, String password) {
