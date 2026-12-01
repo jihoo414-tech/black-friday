@@ -3,9 +3,17 @@ package com.blackfriday.member;
 import com.blackfriday.ApiTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -160,9 +168,7 @@ class MemberAuthApiTest extends ApiTest {
 	void 로그인한_쿠키로_내_정보를_조회한다() {
 		String email = UUID.randomUUID() + "@test.com";
 		signup(email, "password123");
-		String accessToken = login(email, "password123")
-				.returnResult(Void.class)
-				.getResponseCookies().getFirst("access_token").getValue();
+		String accessToken = accessTokenOf(email, "password123");
 
 		api.get().uri("/api/auth/me")
 				.cookie("access_token", accessToken)
@@ -172,6 +178,53 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.data.id").isNumber()
 				.jsonPath("$.data.email").isEqualTo(email)
 				.jsonPath("$.data.role").isEqualTo("CUSTOMER");
+	}
+
+	@Test
+	void 만료된_접근_토큰이면_401이다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String accessToken = accessTokenOf(email, "password123");
+
+		setServerTime(Instant.now().plus(Duration.ofMinutes(31)));
+
+		api.get().uri("/api/auth/me")
+				.cookie("access_token", accessToken)
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("UNAUTHORIZED");
+	}
+
+	@Test
+	void 다른_키로_서명한_접근_토큰이면_401이다() {
+		SecretKeySpec otherKey = new SecretKeySpec(
+				"attacker-secret-at-least-32-bytes-long!!".getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+		Instant now = Instant.now();
+		JwtClaimsSet claims = JwtClaimsSet.builder()
+				.subject("1")
+				.claim("role", "OPERATOR")
+				.issuedAt(now)
+				.expiresAt(now.plus(Duration.ofMinutes(30)))
+				.build();
+		String forgedToken = NimbusJwtEncoder.withSecretKey(otherKey).build()
+				.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+				.getTokenValue();
+
+		api.get().uri("/api/auth/me")
+				.cookie("access_token", forgedToken)
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("UNAUTHORIZED");
+	}
+
+	private String accessTokenOf(String email, String password) {
+		return login(email, password)
+				.returnResult(Void.class)
+				.getResponseCookies().getFirst("access_token").getValue();
 	}
 
 	private ResponseSpec signup(String email, String password) {
