@@ -34,6 +34,45 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.code").isEqualTo("MEMBER_DUPLICATE_EMAIL");
 	}
 
+	@Test
+	void 이메일은_소문자로_바꿔_저장한다() {
+		String id = UUID.randomUUID().toString();
+
+		signup(id.toUpperCase() + "@TEST.COM", "password123")
+				.expectStatus().isCreated()
+				.expectBody()
+				.jsonPath("$.data.email").isEqualTo(id + "@test.com");
+	}
+
+	@Test
+	void 대소문자만_다른_이메일도_이미_가입된_이메일이다() {
+		String id = UUID.randomUUID().toString();
+		signup(id.toUpperCase() + "@TEST.COM", "password123");
+
+		signup(id + "@test.com", "password456")
+				.expectStatus().isEqualTo(409)
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_DUPLICATE_EMAIL");
+	}
+
+	@Test
+	void 이메일_형식이_아니면_400이다() {
+		signup("not-an-email", "password123")
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT")
+				.jsonPath("$.error.fields[0].field").isEqualTo("email");
+	}
+
+	@Test
+	void 비밀번호가_8자_미만이면_400이다() {
+		signup(UUID.randomUUID() + "@test.com", "pass123")
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT")
+				.jsonPath("$.error.fields[0].field").isEqualTo("password");
+	}
+
 	private ResponseSpec signup(String email, String password) {
 		return api.post().uri("/api/auth/signup")
 				.contentType(MediaType.APPLICATION_JSON)

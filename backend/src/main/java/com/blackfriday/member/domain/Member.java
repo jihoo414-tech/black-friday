@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
+import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -41,6 +42,7 @@ public class Member {
 
 	/** 가입은 언제나 고객이다. 운영자는 설정값으로만 만든다. */
 	public static Member customer(String email, String passwordHash, Instant now) {
-		return new Member(email, passwordHash, Role.CUSTOMER, now);
+		String normalizedEmail = email.toLowerCase(Locale.ROOT); // 시스템 언어 설정(예: 터키어 I)에 따라 결과가 바뀌지 않게 한다
+		return new Member(normalizedEmail, passwordHash, Role.CUSTOMER, now);
 	}
 }
