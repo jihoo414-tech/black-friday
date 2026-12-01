@@ -156,6 +156,24 @@ class MemberAuthApiTest extends ApiTest {
 
 	}
 
+	@Test
+	void 로그인한_쿠키로_내_정보를_조회한다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String accessToken = login(email, "password123")
+				.returnResult(Void.class)
+				.getResponseCookies().getFirst("access_token").getValue();
+
+		api.get().uri("/api/auth/me")
+				.cookie("access_token", accessToken)
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.id").isNumber()
+				.jsonPath("$.data.email").isEqualTo(email)
+				.jsonPath("$.data.role").isEqualTo("CUSTOMER");
+	}
+
 	private ResponseSpec signup(String email, String password) {
 		return api.post().uri("/api/auth/signup")
 				.contentType(MediaType.APPLICATION_JSON)

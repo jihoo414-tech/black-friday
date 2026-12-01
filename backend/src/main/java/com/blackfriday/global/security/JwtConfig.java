@@ -6,8 +6,13 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.web.util.WebUtils;
+import jakarta.servlet.http.Cookie;
 
 /** 접근 토큰 서명 키. 발급과 검증이 같은 키를 쓴다 (ADR-011). */
 @Configuration
@@ -21,5 +26,19 @@ class JwtConfig {
 	@Bean
 	JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
 		return NimbusJwtEncoder.withSecretKey(jwtSecretKey).build();
+	}
+
+	@Bean
+	JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
+		return NimbusJwtDecoder.withSecretKey(jwtSecretKey).build();
+	}
+
+	/** 토큰을 Authorization 헤더가 아니라 httpOnly 쿠키에서 읽는다. */
+	@Bean
+	BearerTokenResolver bearerTokenResolver() {
+		return request -> {
+			Cookie cookie = WebUtils.getCookie(request, AccessTokenIssuer.COOKIE_NAME);
+			return cookie == null ? null : cookie.getValue();
+		};
 	}
 }

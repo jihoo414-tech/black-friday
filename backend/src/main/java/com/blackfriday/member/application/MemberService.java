@@ -1,6 +1,7 @@
 package com.blackfriday.member.application;
 
 import com.blackfriday.global.web.BusinessException;
+import com.blackfriday.global.web.CommonErrorCode;
 import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.Member;
 import com.blackfriday.member.domain.MemberErrorCode;
@@ -38,6 +39,13 @@ public class MemberService {
 		if (!passwordEncoder.matches(password, member.getPasswordHash())) {
 			throw new BusinessException(MemberErrorCode.INVALID_CREDENTIALS);
 		}
+		return MemberResult.from(member);
+	}
+
+	@Transactional(readOnly = true)
+	public MemberResult getMember(Long memberId) {
+		Member member = memberRepository.findById(memberId)
+				.orElseThrow(() -> new BusinessException(CommonErrorCode.UNAUTHORIZED)); // 토큰은 유효하지만 회원이 없으면 다시 로그인하게 한다
 		return MemberResult.from(member);
 	}
 }
