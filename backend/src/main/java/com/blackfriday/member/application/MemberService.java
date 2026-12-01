@@ -1,12 +1,15 @@
 package com.blackfriday.member.application;
 
+import com.blackfriday.global.web.BusinessException;
 import com.blackfriday.member.domain.Member;
+import com.blackfriday.member.domain.MemberErrorCode;
 import com.blackfriday.member.domain.MemberRepository;
-import java.time.Clock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +21,9 @@ public class MemberService {
 
 	@Transactional
 	public Member signup(String email, String password) {
+		if (memberRepository.existsByEmail(email)) {
+			throw new BusinessException(MemberErrorCode.DUPLICATE_EMAIL);
+		}
 		String passwordHash = passwordEncoder.encode(password);
 		Member member = Member.customer(email, passwordHash, clock.instant());
 		return memberRepository.save(member);
