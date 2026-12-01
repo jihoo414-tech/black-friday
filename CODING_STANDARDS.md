@@ -11,7 +11,7 @@
 
 - 모듈은 `presentation`, `application`, `domain`, `infrastructure`로 나눕니다.
 - 저장소 인터페이스는 `domain`에 두고 `JpaRepository`를 직접 상속합니다.
-- 에러 코드는 모듈마다 `<모듈>ErrorCode` enum을 `domain`에 두고, `BusinessException`으로 던집니다. 응답은 `ApiResponse`로 감쌉니다.
+- 에러 코드는 모듈마다 `<모듈>ErrorCode` enum을 `domain`에 두고, `BusinessException`으로 던집니다. 응답은 `ApiResponse`로 감쌉니다. 사용법은 `docs/api-response.md`에 있습니다.
 
 ## 엔티티
 
