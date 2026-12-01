@@ -108,6 +108,38 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_CREDENTIALS");
 	}
 
+	@Test
+	void 가입하지_않은_이메일이면_비밀번호가_틀릴_때와_같은_401이다() {
+		login(UUID.randomUUID() + "@test.com", "password123")
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.success").isEqualTo(false)
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_CREDENTIALS")
+				.jsonPath("$.error.message").isEqualTo("이메일 또는 비밀번호가 올바르지 않습니다.");
+	}
+
+	@Test
+	void 대문자로_입력한_이메일로도_로그인된다() {
+		String id = UUID.randomUUID().toString();
+		signup(id + "@test.com", "password123");
+
+		login(id.toUpperCase() + "@TEST.COM", "password123")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.email").isEqualTo(id + "@test.com");
+	}
+
+	@Test
+	void 비밀번호가_72바이트를_넘어도_로그인은_401이다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+
+		login(email, "a".repeat(73))
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_CREDENTIALS");
+	}
+
 	private ResponseSpec signup(String email, String password) {
 		return api.post().uri("/api/auth/signup")
 				.contentType(MediaType.APPLICATION_JSON)
