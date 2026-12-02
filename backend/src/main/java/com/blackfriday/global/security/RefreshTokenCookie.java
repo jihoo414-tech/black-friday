@@ -17,6 +17,11 @@ public class RefreshTokenCookie {
 		this.secure = secure;
 	}
 
+	/** 브라우저가 쿠키를 지우게 한다. 이름, 경로가 같아야 같은 쿠키로 본다. */
+	public ResponseCookie delete() {
+		return create("", Duration.ZERO);
+	}
+
 	public ResponseCookie create(String token, Duration maxAge) {
 		return ResponseCookie.from(NAME, token)
 				.httpOnly(true)

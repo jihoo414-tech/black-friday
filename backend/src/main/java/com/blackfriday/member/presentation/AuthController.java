@@ -66,6 +66,15 @@ class AuthController {
 				.body(ApiResponse.ok(null));
 	}
 
+	@PostMapping("/logout")
+	ResponseEntity<ApiResponse<Void>> logout(
+			@CookieValue(name = RefreshTokenCookie.NAME, required = false) String refreshToken) {
+		refreshTokenService.revoke(refreshToken);
+		return ResponseEntity.ok()
+				.header(HttpHeaders.SET_COOKIE, accessTokenCookie.delete().toString(), refreshTokenCookie.delete().toString())
+				.body(ApiResponse.ok(null));
+	}
+
 	@GetMapping("/me")
 	ApiResponse<MeResponse> me(@AuthenticationPrincipal Jwt jwt) {
 		Long memberId = Long.valueOf(jwt.getSubject());

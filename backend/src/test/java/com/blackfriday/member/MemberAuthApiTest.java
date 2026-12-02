@@ -318,6 +318,48 @@ class MemberAuthApiTest extends ApiTest {
 				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_REFRESH_TOKEN");
 	}
 
+	@Test
+	void 로그아웃하면_그_재발급_토큰으로는_더_재발급되지_않는다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String refreshToken = refreshTokenOf(email, "password123");
+
+		logout(refreshToken).expectStatus().isOk();
+
+		refresh(refreshToken)
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_REFRESH_TOKEN");
+	}
+
+	@Test
+	void 로그아웃하면_접근_토큰과_재발급_토큰_쿠키를_지운다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String refreshToken = refreshTokenOf(email, "password123");
+
+		logout(refreshToken)
+				.expectStatus().isOk()
+				.expectCookie().maxAge("access_token", Duration.ZERO)
+				.expectCookie().path("access_token", "/")
+				.expectCookie().maxAge("refresh_token", Duration.ZERO)
+				.expectCookie().path("refresh_token", "/api/auth");
+	}
+
+	@Test
+	void 재발급_토큰_쿠키_없이_로그아웃해도_성공한다() {
+		api.post().uri("/api/auth/logout")
+				.exchange()
+				.expectStatus().isOk()
+				.expectCookie().maxAge("access_token", Duration.ZERO);
+	}
+
+	private ResponseSpec logout(String refreshToken) {
+		return api.post().uri("/api/auth/logout")
+				.cookie("refresh_token", refreshToken)
+				.exchange();
+	}
+
 	private String refreshTokenOf(String email, String password) {
 		return login(email, password)
 				.returnResult(Void.class)

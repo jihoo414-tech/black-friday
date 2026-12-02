@@ -1,5 +1,6 @@
 package com.blackfriday.global.security;
 
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
@@ -17,12 +18,21 @@ public class AccessTokenCookie {
 	}
 
 	public ResponseCookie create(String token) {
-		return ResponseCookie.from(NAME, token)
+		return cookie(token, AccessTokenIssuer.TTL);
+	}
+
+	/** 브라우저가 쿠키를 지우게 한다. 이름, 경로가 같아야 같은 쿠키로 본다. */
+	public ResponseCookie delete() {
+		return cookie("", Duration.ZERO);
+	}
+
+	private ResponseCookie cookie(String value, Duration maxAge) {
+		return ResponseCookie.from(NAME, value)
 				.httpOnly(true)
 				.secure(secure)
 				.sameSite("Lax")
 				.path("/")
-				.maxAge(AccessTokenIssuer.TTL)
+				.maxAge(maxAge)
 				.build();
 	}
 }

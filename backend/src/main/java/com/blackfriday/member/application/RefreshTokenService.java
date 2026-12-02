@@ -56,6 +56,15 @@ public class RefreshTokenService {
 		return accessTokenIssuer.issue(member.getId(), member.getRole().name());
 	}
 
+	/** 재발급 토큰을 지워 더는 재발급되지 않게 한다. 없거나 모르는 토큰이어도 실패하지 않는다. */
+	@Transactional
+	public void revoke(String token) {
+		if (token == null) {
+			return;
+		}
+		refreshTokenRepository.deleteById(hash(token));
+	}
+
 	private static String hash(String token) {
 		try {
 			byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
