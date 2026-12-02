@@ -48,7 +48,7 @@ class JwtConfig {
 			if (SecurityConfig.PUBLIC_REQUESTS.matches(request)) {
 				return null;
 			}
-			Cookie cookie = WebUtils.getCookie(request, AccessTokenIssuer.COOKIE_NAME);
+			Cookie cookie = WebUtils.getCookie(request, AccessTokenCookie.NAME);
 			return cookie == null ? null : cookie.getValue();
 		};
 	}

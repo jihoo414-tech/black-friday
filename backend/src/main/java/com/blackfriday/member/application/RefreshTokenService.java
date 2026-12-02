@@ -1,7 +1,7 @@
 package com.blackfriday.member.application;
 
+import com.blackfriday.global.security.AccessTokenIssuer;
 import com.blackfriday.global.web.BusinessException;
-import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.Member;
 import com.blackfriday.member.domain.MemberErrorCode;
 import com.blackfriday.member.domain.MemberRepository;
@@ -28,6 +28,7 @@ public class RefreshTokenService {
 
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final MemberRepository memberRepository;
+	private final AccessTokenIssuer accessTokenIssuer;
 	private final Clock clock;
 
 	/** 새 재발급 토큰을 저장하고 원문을 돌려준다. 원문은 이때 한 번만 알 수 있다. */
@@ -40,9 +41,9 @@ public class RefreshTokenService {
 		return token;
 	}
 
-	/** 저장된 재발급 토큰이 아직 쓸 수 있으면 그 회원을 돌려준다. 없음, 모름, 만료는 구분하지 않는다. */
+	/** 저장된 재발급 토큰이 아직 쓸 수 있으면 새 접근 토큰을 돌려준다. 없음, 모름, 만료는 구분하지 않는다. */
 	@Transactional(readOnly = true)
-	public MemberResult refresh(String token) {
+	public String reissueAccessToken(String token) {
 		if (token == null) {
 			throw new BusinessException(MemberErrorCode.INVALID_REFRESH_TOKEN);
 		}
@@ -52,7 +53,7 @@ public class RefreshTokenService {
 				.orElseThrow(() -> new BusinessException(MemberErrorCode.INVALID_REFRESH_TOKEN));
 		Member member = memberRepository.findById(refreshToken.getMemberId())
 				.orElseThrow(() -> new BusinessException(MemberErrorCode.INVALID_REFRESH_TOKEN));
-		return MemberResult.from(member);
+		return accessTokenIssuer.issue(member.getId(), member.getRole().name());
 	}
 
 	private static String hash(String token) {

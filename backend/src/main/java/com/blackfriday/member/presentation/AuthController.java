@@ -1,10 +1,11 @@
 package com.blackfriday.member.presentation;
 
-import com.blackfriday.global.security.AccessTokenIssuer;
+import com.blackfriday.global.security.AccessTokenCookie;
 import com.blackfriday.global.security.RefreshTokenCookie;
 import com.blackfriday.global.web.ApiResponse;
 import com.blackfriday.member.application.MemberService;
 import com.blackfriday.member.application.RefreshTokenService;
+import com.blackfriday.member.application.dto.LoginResult;
 import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.RefreshToken;
 import com.blackfriday.member.presentation.dto.LoginRequest;
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
 
 	private final MemberService memberService;
-	private final AccessTokenIssuer accessTokenIssuer;
+	private final AccessTokenCookie accessTokenCookie;
 	private final RefreshTokenService refreshTokenService;
 	private final RefreshTokenCookie refreshTokenCookie;
 
@@ -47,20 +48,19 @@ class AuthController {
 
 	@PostMapping("/login")
 	ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody LoginRequest request) {
-		MemberResult result = memberService.login(request.email(), request.password());
-		ResponseCookie accessCookie = accessTokenIssuer.issue(result.id(), result.role().name());
-		String refreshToken = refreshTokenService.issue(result.id());
-		ResponseCookie refreshCookie = refreshTokenCookie.create(refreshToken, RefreshToken.TTL);
+		LoginResult result = memberService.login(request.email(), request.password());
+		ResponseCookie accessCookie = accessTokenCookie.create(result.accessToken());
+		ResponseCookie refreshCookie = refreshTokenCookie.create(result.refreshToken(), RefreshToken.TTL);
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, accessCookie.toString(), refreshCookie.toString())
-				.body(ApiResponse.ok(LoginResponse.from(result)));
+				.body(ApiResponse.ok(LoginResponse.from(result.member())));
 	}
 
 	@PostMapping("/refresh")
 	ResponseEntity<ApiResponse<Void>> refresh(
 			@CookieValue(name = RefreshTokenCookie.NAME, required = false) String refreshToken) {
-		MemberResult result = refreshTokenService.refresh(refreshToken);
-		ResponseCookie accessCookie = accessTokenIssuer.issue(result.id(), result.role().name());
+		String accessToken = refreshTokenService.reissueAccessToken(refreshToken);
+		ResponseCookie accessCookie = accessTokenCookie.create(accessToken);
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, accessCookie.toString())
 				.body(ApiResponse.ok(null));

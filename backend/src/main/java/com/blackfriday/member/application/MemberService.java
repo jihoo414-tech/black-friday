@@ -1,7 +1,9 @@
 package com.blackfriday.member.application;
 
+import com.blackfriday.global.security.AccessTokenIssuer;
 import com.blackfriday.global.web.BusinessException;
 import com.blackfriday.global.web.CommonErrorCode;
+import com.blackfriday.member.application.dto.LoginResult;
 import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.Member;
 import com.blackfriday.member.domain.MemberErrorCode;
@@ -20,6 +22,8 @@ public class MemberService {
 	private final MemberRepository memberRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
+	private final AccessTokenIssuer accessTokenIssuer;
+	private final RefreshTokenService refreshTokenService;
 
 	@Transactional
 	public MemberResult signup(String email, String password) {
@@ -32,14 +36,17 @@ public class MemberService {
 		return MemberResult.from(saved);
 	}
 
-	@Transactional(readOnly = true)
-	public MemberResult login(String email, String password) {
+	/** 자격을 확인하고 접근 토큰과 재발급 토큰을 함께 발급한다. */
+	@Transactional
+	public LoginResult login(String email, String password) {
 		Member member = memberRepository.findByEmail(email)
 				.orElseThrow(() -> new BusinessException(MemberErrorCode.INVALID_CREDENTIALS));
 		if (!passwordEncoder.matches(password, member.getPasswordHash())) {
 			throw new BusinessException(MemberErrorCode.INVALID_CREDENTIALS);
 		}
-		return MemberResult.from(member);
+		String accessToken = accessTokenIssuer.issue(member.getId(), member.getRole().name());
+		String refreshToken = refreshTokenService.issue(member.getId());
+		return new LoginResult(MemberResult.from(member), accessToken, refreshToken);
 	}
 
 	@Transactional(readOnly = true)
