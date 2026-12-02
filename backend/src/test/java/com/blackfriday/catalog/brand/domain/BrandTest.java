@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.brand.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,7 +29,7 @@ class BrandTest {
 		assertThatThrownBy(() -> Brand.register(name, now))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.INVALID_BRAND_NAME);
+				.isEqualTo(BrandErrorCode.INVALID_BRAND_NAME);
 	}
 
 	@Test

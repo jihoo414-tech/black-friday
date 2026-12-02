@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.product.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

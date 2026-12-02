@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.product.domain;
 
 import com.blackfriday.global.web.BusinessException;
 import jakarta.persistence.*;
@@ -42,10 +42,10 @@ public class Product {
 	/** 옵션은 하나 이상이고, 같은 색상·사이즈 조합은 하나뿐이다. */
 	public static Product register(Long brandId, String name, List<OptionSpec> specs, Instant now) {
 		if (specs == null || specs.isEmpty()) {
-			throw new BusinessException(CatalogErrorCode.OPTION_REQUIRED);
+			throw new BusinessException(ProductErrorCode.OPTION_REQUIRED);
 		}
 		if (new HashSet<>(specs).size() != specs.size()) {
-			throw new BusinessException(CatalogErrorCode.DUPLICATE_OPTION);
+			throw new BusinessException(ProductErrorCode.DUPLICATE_OPTION);
 		}
 		Product product = new Product(brandId, normalize(name), now);
 		specs.forEach(spec -> product.options.add(new ProductOption(spec)));
@@ -59,7 +59,7 @@ public class Product {
 	private static String normalize(String name) {
 		String stripped = name == null ? "" : name.strip();
 		if (stripped.isEmpty() || stripped.length() > NAME_MAX_LENGTH) {
-			throw new BusinessException(CatalogErrorCode.INVALID_PRODUCT_NAME);
+			throw new BusinessException(ProductErrorCode.INVALID_PRODUCT_NAME);
 		}
 		return stripped;
 	}

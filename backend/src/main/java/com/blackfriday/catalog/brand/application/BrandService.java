@@ -1,9 +1,9 @@
-package com.blackfriday.catalog.application;
+package com.blackfriday.catalog.brand.application;
 
-import com.blackfriday.catalog.application.dto.BrandResult;
-import com.blackfriday.catalog.domain.Brand;
-import com.blackfriday.catalog.domain.BrandRepository;
-import com.blackfriday.catalog.domain.CatalogErrorCode;
+import com.blackfriday.catalog.brand.application.dto.BrandResult;
+import com.blackfriday.catalog.brand.domain.Brand;
+import com.blackfriday.catalog.brand.domain.BrandRepository;
+import com.blackfriday.catalog.brand.domain.BrandErrorCode;
 import com.blackfriday.global.web.BusinessException;
 import java.time.Clock;
 import java.util.List;
@@ -30,7 +30,7 @@ public class BrandService {
 		try {
 			return BrandResult.from(brandRepository.saveAndFlush(brand));
 		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(CatalogErrorCode.DUPLICATE_BRAND_NAME);
+			throw new BusinessException(BrandErrorCode.DUPLICATE_BRAND_NAME);
 		}
 	}
 

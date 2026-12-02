@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.brand.domain;
 
 import com.blackfriday.global.web.BusinessException;
 import jakarta.persistence.*;
@@ -36,7 +36,7 @@ public class Brand {
 	private static String normalize(String name) {
 		String stripped = name == null ? "" : name.strip();
 		if (stripped.isEmpty() || stripped.length() > NAME_MAX_LENGTH) {
-			throw new BusinessException(CatalogErrorCode.INVALID_BRAND_NAME);
+			throw new BusinessException(BrandErrorCode.INVALID_BRAND_NAME);
 		}
 		return stripped;
 	}

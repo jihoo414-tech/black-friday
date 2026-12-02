@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.product.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,7 +25,7 @@ class OptionSpecTest {
 		assertThatThrownBy(() -> new OptionSpec(color, "M"))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.INVALID_OPTION);
+				.isEqualTo(ProductErrorCode.INVALID_OPTION);
 	}
 
 	@ParameterizedTest
@@ -35,7 +35,7 @@ class OptionSpecTest {
 		assertThatThrownBy(() -> new OptionSpec("블랙", size))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.INVALID_OPTION);
+				.isEqualTo(ProductErrorCode.INVALID_OPTION);
 	}
 
 	@Test

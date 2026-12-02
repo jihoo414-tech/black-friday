@@ -1,8 +1,8 @@
-package com.blackfriday.catalog.presentation;
+package com.blackfriday.catalog.brand.presentation;
 
-import com.blackfriday.catalog.application.BrandService;
-import com.blackfriday.catalog.presentation.dto.BrandResponse;
-import com.blackfriday.catalog.presentation.dto.RegisterBrandRequest;
+import com.blackfriday.catalog.brand.application.BrandService;
+import com.blackfriday.catalog.brand.presentation.dto.BrandResponse;
+import com.blackfriday.catalog.brand.presentation.dto.RegisterBrandRequest;
 import com.blackfriday.global.web.ApiResponse;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

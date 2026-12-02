@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.product.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -33,7 +33,7 @@ class ProductTest {
 		assertThatThrownBy(() -> Product.register(1L, name, specs, now))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.INVALID_PRODUCT_NAME);
+				.isEqualTo(ProductErrorCode.INVALID_PRODUCT_NAME);
 	}
 
 	@Test
@@ -52,7 +52,7 @@ class ProductTest {
 		assertThatThrownBy(() -> Product.register(1L, "후드 집업", List.of(), now))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.OPTION_REQUIRED);
+				.isEqualTo(ProductErrorCode.OPTION_REQUIRED);
 	}
 
 	@Test
@@ -62,7 +62,7 @@ class ProductTest {
 		assertThatThrownBy(() -> Product.register(1L, "후드 집업", duplicated, now))
 				.isInstanceOf(BusinessException.class)
 				.extracting(e -> ((BusinessException) e).errorCode())
-				.isEqualTo(CatalogErrorCode.DUPLICATE_OPTION);
+				.isEqualTo(ProductErrorCode.DUPLICATE_OPTION);
 	}
 
 	@Test

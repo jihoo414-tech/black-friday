@@ -1,4 +1,4 @@
-package com.blackfriday.catalog;
+package com.blackfriday.catalog.brand;
 
 import com.blackfriday.ApiTest;
 import java.util.Map;

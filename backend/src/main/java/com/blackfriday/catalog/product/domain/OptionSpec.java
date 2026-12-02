@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.product.domain;
 
 import com.blackfriday.global.web.BusinessException;
 import jakarta.persistence.Embeddable;
@@ -17,7 +17,7 @@ public record OptionSpec(String color, String size) {
 	private static String normalize(String value) {
 		String stripped = value == null ? "" : value.strip();
 		if (stripped.isEmpty() || stripped.length() > MAX_LENGTH) {
-			throw new BusinessException(CatalogErrorCode.INVALID_OPTION);
+			throw new BusinessException(ProductErrorCode.INVALID_OPTION);
 		}
 		return stripped;
 	}

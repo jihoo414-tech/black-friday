@@ -1,6 +1,6 @@
-package com.blackfriday.catalog.application.dto;
+package com.blackfriday.catalog.brand.application.dto;
 
-import com.blackfriday.catalog.domain.Brand;
+import com.blackfriday.catalog.brand.domain.Brand;
 
 public record BrandResult(Long id, String name) {
 

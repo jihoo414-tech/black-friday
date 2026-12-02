@@ -1,4 +1,4 @@
-package com.blackfriday.catalog.domain;
+package com.blackfriday.catalog.brand.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
