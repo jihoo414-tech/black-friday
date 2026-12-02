@@ -1,0 +1,248 @@
+/* 매장 바닥(콘크리트) 위에 걸린 크래프트지 행택. 빨강은 가격 인하 스티커 색이라 오류에만 쓴다 */
+:root {
+  --concrete: #d8d9d4;
+  --concrete-shade: #c9cac4;
+  --kraft: #cfab7c;
+  --kraft-edge: #b38d5b;
+  --ink: #26221d;
+  --paper: #fbfaf6;
+  --markdown: #c4241c;
+  --markdown-text: #7a100b; /* 크래프트지 위 작은 글씨도 4.5:1 대비가 나오게 더 어둡게 */
+
+  --display: 'Black Han Sans', 'Pretendard', 'Malgun Gothic', sans-serif;
+  --text: 'IBM Plex Sans KR', 'Pretendard', 'Malgun Gothic', sans-serif;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--concrete);
+  color: var(--ink);
+  font: 400 1rem/1.6 var(--text);
+  word-break: keep-all; /* 한국어 단어 중간에서 줄이 바뀌지 않게 */
+  overflow-x: hidden;
+}
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 0 clamp(1rem, 5vw, 5rem);
+}
+
+/* 제목은 크지만 조용하게. 이 화면에서 튀는 것은 행택 하나다 */
+.headline {
+  align-self: end;
+  padding-bottom: clamp(2rem, 9vh, 6rem);
+}
+
+.headline h1 {
+  margin: 0;
+  font: 400 clamp(4rem, 11vw, 9.5rem) / 0.92 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* 줄은 화면 위쪽에서 내려와 행택 구멍에 걸린다 */
+.tag-hanger {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: clamp(4rem, 14vh, 9rem);
+}
+
+.tag {
+  --hole-y: 2.25rem;
+  position: relative;
+  width: min(100%, 23rem);
+  padding: calc(var(--hole-y) + 2.5rem) 2rem 2.25rem;
+  background: var(--kraft);
+  /* 위쪽 두 모서리를 잘라낸 행택 모양 */
+  clip-path: polygon(22% 0, 78% 0, 100% 3.25rem, 100% 100%, 0 100%, 0 3.25rem);
+  transform-origin: 50% var(--hole-y);
+  transform: rotate(-2deg);
+  animation: swing 1.6s cubic-bezier(0.3, 0.6, 0.35, 1) both;
+}
+
+.tag-hanger::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: calc(clamp(4rem, 14vh, 9rem) + 2.25rem);
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+
+.tag-hole {
+  position: absolute;
+  top: var(--hole-y);
+  left: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--concrete);
+  box-shadow: 0 0 0 4px var(--kraft-edge);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes swing {
+  0% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(3deg);
+  }
+  75% {
+    transform: rotate(-3.5deg);
+  }
+  100% {
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    animation: none;
+  }
+}
+
+.tag-status {
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.tabs button {
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: 600 1.25rem/1.3 var(--text);
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.tabs button[aria-pressed='true'] {
+  border-bottom-color: var(--ink);
+  opacity: 1;
+}
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field input[aria-invalid='true'] {
+  border-bottom-color: var(--markdown);
+}
+
+.field-hint,
+.field-error {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.field-error,
+.form-error {
+  color: var(--markdown-text);
+  font-weight: 600;
+}
+
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--paper);
+  border-left: 4px solid var(--markdown);
+}
+
+.primary {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 1.05rem/1.3 var(--text);
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.account-role {
+  margin: 0;
+  font-weight: 600;
+}
+
+.account-email {
+  margin: 0.25rem 0 1.5rem;
+  font: 400 1.6rem/1.25 var(--display);
+  overflow-wrap: anywhere;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tabs button:focus-visible {
+  outline-offset: 2px;
+}
+
+/* 좁은 화면: 제목 아래에 행택을 건다 */
+@media (max-width: 820px) {
+  .page {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-bottom: 3rem;
+  }
+
+  .headline {
+    padding: 3rem 0 0;
+  }
+
+  .tag-hanger {
+    padding-top: 3rem;
+  }
+
+  .tag-hanger::before {
+    height: calc(3rem + 2.25rem);
+  }
+}
