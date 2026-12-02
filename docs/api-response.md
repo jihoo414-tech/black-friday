@@ -37,7 +37,8 @@ ApiResponse<SignupResponse> signup(@Valid @RequestBody SignupRequest request) {
 
 - 반환 타입은 `ApiResponse<T>`입니다. 자동으로 감싸 주는 장치는 없습니다.
 - 상태 코드는 `@ResponseStatus`로 정합니다. 기본은 200입니다.
-- 보낼 body가 없으면(삭제, 로그아웃 등) `@ResponseStatus(HttpStatus.NO_CONTENT)`에 `void`를 반환하고 감싸지 않습니다.
+- 응답 헤더를 써야 할 때(쿠키를 굽거나 지울 때)만 `ResponseEntity<ApiResponse<T>>`로 감싸 헤더를 붙입니다. 반환 타입만 보고 헤더를 건드리는 메서드를 알 수 있게 하기 위해서입니다.
+- 보낼 body가 없으면(삭제 등) `@ResponseStatus(HttpStatus.NO_CONTENT)`에 `void`를 반환하고 감싸지 않습니다.
 
 ## 실패 응답: 예외를 던진다
 

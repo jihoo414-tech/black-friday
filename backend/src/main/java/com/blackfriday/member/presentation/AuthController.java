@@ -9,8 +9,7 @@ import com.blackfriday.member.application.dto.LoginResult;
 import com.blackfriday.member.application.dto.MemberResult;
 import com.blackfriday.member.domain.RefreshToken;
 import com.blackfriday.member.presentation.dto.LoginRequest;
-import com.blackfriday.member.presentation.dto.LoginResponse;
-import com.blackfriday.member.presentation.dto.MeResponse;
+import com.blackfriday.member.presentation.dto.MemberResponse;
 import com.blackfriday.member.presentation.dto.SignupRequest;
 import com.blackfriday.member.presentation.dto.SignupResponse;
 import jakarta.validation.Valid;
@@ -47,13 +46,13 @@ class AuthController {
 	}
 
 	@PostMapping("/login")
-	ResponseEntity<ApiResponse<LoginResponse>> login(@RequestBody LoginRequest request) {
+	ResponseEntity<ApiResponse<MemberResponse>> login(@RequestBody LoginRequest request) {
 		LoginResult result = memberService.login(request.email(), request.password());
 		ResponseCookie accessCookie = accessTokenCookie.create(result.accessToken());
 		ResponseCookie refreshCookie = refreshTokenCookie.create(result.refreshToken(), RefreshToken.TTL);
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, accessCookie.toString(), refreshCookie.toString())
-				.body(ApiResponse.ok(LoginResponse.from(result.member())));
+				.body(ApiResponse.ok(MemberResponse.from(result.member())));
 	}
 
 	@PostMapping("/refresh")
@@ -76,9 +75,9 @@ class AuthController {
 	}
 
 	@GetMapping("/me")
-	ApiResponse<MeResponse> me(@AuthenticationPrincipal Jwt jwt) {
+	ApiResponse<MemberResponse> me(@AuthenticationPrincipal Jwt jwt) {
 		Long memberId = Long.valueOf(jwt.getSubject());
 		MemberResult result = memberService.getMember(memberId);
-		return ApiResponse.ok(MeResponse.from(result));
+		return ApiResponse.ok(MemberResponse.from(result));
 	}
 }
