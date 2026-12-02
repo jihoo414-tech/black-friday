@@ -3,12 +3,14 @@ package com.blackfriday.member;
 import com.blackfriday.ApiTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
+import org.springframework.util.MultiValueMap;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -165,6 +167,20 @@ class MemberAuthApiTest extends ApiTest {
 	}
 
 	@Test
+	void 로그인하면_재발급_토큰을_재발급_경로에만_실리는_httpOnly_쿠키로_받는다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+
+		login(email, "password123")
+				.expectStatus().isOk()
+				.expectCookie().exists("refresh_token")
+				.expectCookie().httpOnly("refresh_token", true)
+				.expectCookie().sameSite("refresh_token", "Lax")
+				.expectCookie().path("refresh_token", "/api/auth")
+				.expectCookie().maxAge("refresh_token", Duration.ofDays(14));
+	}
+
+	@Test
 	void 로그인한_쿠키로_내_정보를_조회한다() {
 		String email = UUID.randomUUID() + "@test.com";
 		signup(email, "password123");
@@ -245,6 +261,73 @@ class MemberAuthApiTest extends ApiTest {
 				.cookie("access_token", accessToken)
 				.exchange()
 				.expectStatus().isNotFound();
+	}
+
+	@Test
+	void 접근_토큰이_만료되면_재발급_토큰으로_새_접근_토큰을_받는다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		MultiValueMap<String, ResponseCookie> cookies = login(email, "password123")
+				.returnResult(Void.class).getResponseCookies();
+		setServerTime(Instant.now().plus(Duration.ofMinutes(31)));
+
+		// 브라우저는 만료된 접근 토큰 쿠키(Path=/)도 함께 보낸다
+		String newAccessToken = api.post().uri("/api/auth/refresh")
+				.cookie("access_token", cookies.getFirst("access_token").getValue())
+				.cookie("refresh_token", cookies.getFirst("refresh_token").getValue())
+				.exchange()
+				.expectStatus().isOk()
+				.returnResult(Void.class)
+				.getResponseCookies().getFirst("access_token").getValue();
+
+		api.get().uri("/api/auth/me")
+				.cookie("access_token", newAccessToken)
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.email").isEqualTo(email);
+	}
+
+	@Test
+	void 재발급_토큰이_없으면_401이다() {
+		api.post().uri("/api/auth/refresh")
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_REFRESH_TOKEN");
+	}
+
+	@Test
+	void 발급한_적_없는_재발급_토큰이면_401이다() {
+		refresh("never-issued-token")
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_REFRESH_TOKEN");
+	}
+
+	@Test
+	void 만료된_재발급_토큰이면_401이다() {
+		String email = UUID.randomUUID() + "@test.com";
+		signup(email, "password123");
+		String refreshToken = refreshTokenOf(email, "password123");
+		setServerTime(Instant.now().plus(Duration.ofDays(15)));
+
+		refresh(refreshToken)
+				.expectStatus().isUnauthorized()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("MEMBER_INVALID_REFRESH_TOKEN");
+	}
+
+	private String refreshTokenOf(String email, String password) {
+		return login(email, password)
+				.returnResult(Void.class)
+				.getResponseCookies().getFirst("refresh_token").getValue();
+	}
+
+	private ResponseSpec refresh(String refreshToken) {
+		return api.post().uri("/api/auth/refresh")
+				.cookie("refresh_token", refreshToken)
+				.exchange();
 	}
 
 	private String accessTokenOf(String email, String password) {

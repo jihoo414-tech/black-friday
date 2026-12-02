@@ -45,6 +45,9 @@ class JwtConfig {
 	@Bean
 	BearerTokenResolver bearerTokenResolver() {
 		return request -> {
+			if (SecurityConfig.PUBLIC_REQUESTS.matches(request)) {
+				return null;
+			}
 			Cookie cookie = WebUtils.getCookie(request, AccessTokenIssuer.COOKIE_NAME);
 			return cookie == null ? null : cookie.getValue();
 		};

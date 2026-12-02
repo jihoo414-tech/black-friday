@@ -10,11 +10,27 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.servlet.HandlerExceptionResolver;
+
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 /** 요청 입구의 역할 검사 (ADR-011). "자기 데이터만" 검사는 각 모듈이 한다. */
 @Configuration
 class SecurityConfig {
+
+	/** 로그인 없이 열리는 요청. 여기서는 접근 토큰 쿠키를 읽지 않는다(JwtConfig). 만료된 쿠키가 남아 있어도 막히지 않게 하기 위해서다. */
+	static final RequestMatcher PUBLIC_REQUESTS = new OrRequestMatcher(
+			// /error: 공개 API의 500이 401로 가려지지 않게. /actuator/health: Compose 헬스체크
+			pathPattern("/error"),
+			pathPattern("/actuator/health"),
+			pathPattern("/api/server-time"),
+			pathPattern("/api/test/**"),
+			pathPattern(HttpMethod.POST, "/api/auth/signup"),
+			pathPattern(HttpMethod.POST, "/api/auth/login"),
+			pathPattern(HttpMethod.POST, "/api/auth/refresh"),
+			pathPattern(HttpMethod.POST, "/api/auth/logout"));
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -35,10 +51,7 @@ class SecurityConfig {
 						.authenticationEntryPoint(entryPoint)) // 만료, 위조 토큰. 기본값은 본문 없이 401만 쓴다
 
 				.authorizeHttpRequests(auth -> auth
-						// /error: 공개 API의 500이 401로 가려지지 않게. /actuator/health: Compose 헬스체크
-						.requestMatchers("/error", "/actuator/health", "/api/server-time", "/api/test/**").permitAll()
-						.requestMatchers(HttpMethod.POST,
-								"/api/auth/signup", "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
+						.requestMatchers(PUBLIC_REQUESTS).permitAll()
 						.requestMatchers("/api/operator/**").hasRole("OPERATOR")
 						.anyRequest().authenticated())
 
