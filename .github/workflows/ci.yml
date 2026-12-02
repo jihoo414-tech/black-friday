@@ -20,3 +20,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       # 테스트와 모듈 경계 검사. Testcontainers는 러너의 Docker로 MySQL, Redis를 띄운다
       - run: ./gradlew test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # frontend/Dockerfile과 맞춘다
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      # tsc -b로 타입 검사까지 한다
+      - run: npm run build

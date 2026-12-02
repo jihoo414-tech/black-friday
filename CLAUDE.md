@@ -15,3 +15,5 @@
 ### 도메인 문서
 
 단일 컨텍스트: 저장소 루트에 `GLOSSARY.md`와 `docs/adr/`를 하나씩 둡니다. `docs/agents/domain.md` 참고.
+
+ADR을 쓰거나 고칠 때는 스킬의 `ADR-FORMAT.md` 대신 `docs/agents/adr.md`를 따릅니다.

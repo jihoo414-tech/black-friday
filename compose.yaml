@@ -11,10 +11,15 @@ services:
     build: ./backend
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      DB_URL: jdbc:mysql://mysql:3306/black_friday
-      DB_USERNAME: black_friday
-      DB_PASSWORD: ${DB_PASSWORD:-black_friday}
-      REDIS_HOST: redis
+      # 값은 .env에서 읽는다 (.env.example 참고). 없으면 바로 실패하게 :? 를 쓴다
+      DB_URL: ${DB_URL:?}
+      DB_USERNAME: ${DB_USERNAME:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      REDIS_HOST: ${REDIS_HOST:?}
+      REDIS_PORT: ${REDIS_PORT:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:?}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?}
     healthcheck:
       # DB, Redis 연결까지 확인한다
       test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
@@ -31,9 +36,9 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_DATABASE: black_friday
-      MYSQL_USER: black_friday
-      MYSQL_PASSWORD: ${DB_PASSWORD:-black_friday}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_USER: ${DB_USERNAME:?}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:

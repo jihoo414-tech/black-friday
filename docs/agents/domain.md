@@ -18,8 +18,8 @@
 /
 ├── GLOSSARY.md
 ├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
+│   ├── ADR-001-event-sourced-orders.md
+│   └── ADR-002-postgres-for-write-model.md
 └── src/
 ```
 
@@ -48,4 +48,4 @@
 
 결과물이 기존 ADR과 어긋나면 조용히 덮어쓰지 말고 드러내서 알립니다.
 
-> _ADR-0007(이벤트 소싱 주문)과 어긋나지만, 다음 이유로 다시 검토할 만합니다…_
+> _ADR-007(이벤트 소싱 주문)과 어긋나지만, 다음 이유로 다시 검토할 만합니다…_

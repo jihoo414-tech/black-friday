@@ -1,5 +1,6 @@
 package com.blackfriday.global.clock;
 
+import com.blackfriday.global.web.ApiResponse;
 import java.time.Clock;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +14,8 @@ class ServerTimeController {
 	private final Clock clock;
 
 	@GetMapping("/api/server-time")
-	ServerTime serverTime() {
-		return new ServerTime(clock.instant());
+	ApiResponse<ServerTime> serverTime() {
+		return ApiResponse.ok(new ServerTime(clock.instant()));
 	}
 
 	record ServerTime(Instant now) {
