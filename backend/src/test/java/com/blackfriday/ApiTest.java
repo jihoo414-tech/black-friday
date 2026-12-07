@@ -2,11 +2,13 @@ package com.blackfriday;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -43,5 +45,30 @@ public abstract class ApiTest {
 		if (serverTimeChanged) {
 			api.delete().uri("/api/test/clock").exchange().expectStatus().isNoContent();
 		}
+	}
+
+	/** 시드된 운영자 계정의 access_token. */
+	protected String operatorToken() {
+		return login("operator@test.com", "operator-password");
+	}
+
+	/** 새 고객으로 가입한 뒤의 access_token. */
+	protected String customerToken() {
+		String email = UUID.randomUUID() + "@test.com";
+		api.post().uri("/api/auth/signup")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("email", email, "password", "password123"))
+				.exchange()
+				.expectStatus().isCreated();
+		return login(email, "password123");
+	}
+
+	private String login(String email, String password) {
+		return api.post().uri("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(Map.of("email", email, "password", password))
+				.exchange()
+				.expectStatus().isOk()
+				.returnResult(Void.class).getResponseCookies().getFirst("access_token").getValue();
 	}
 }

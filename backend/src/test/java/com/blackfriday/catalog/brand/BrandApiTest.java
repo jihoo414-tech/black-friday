@@ -80,29 +80,6 @@ class BrandApiTest extends ApiTest {
 				.exchange();
 	}
 
-	private String operatorToken() {
-		return login("operator@test.com", "operator-password");
-	}
-
-	private String customerToken() {
-		String email = UUID.randomUUID() + "@test.com";
-		api.post().uri("/api/auth/signup")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(Map.of("email", email, "password", "password123"))
-				.exchange()
-				.expectStatus().isCreated();
-		return login(email, "password123");
-	}
-
-	private String login(String email, String password) {
-		return api.post().uri("/api/auth/login")
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(Map.of("email", email, "password", password))
-				.exchange()
-				.expectStatus().isOk()
-				.returnResult(Void.class).getResponseCookies().getFirst("access_token").getValue();
-	}
-
 	private static String uniqueName() {
 		return "브랜드-" + UUID.randomUUID();
 	}

@@ -17,6 +17,8 @@ public class PricingFacade {
 	/**
 	 * 상품의 정가를 저장한다. 카탈로그의 상품 등록 트랜잭션에 합류하므로, 여기서 실패하면 상품도 저장되지 않는다.
 	 * 상품 ID가 이미 있으면 save가 덮어쓴다. 방금 만든 상품 ID만 들어오므로 그럴 일은 없다.
+	 * shortcut: ID를 직접 넣어 save가 merge로 동작해 저장 전 SELECT가 한 번 나가고, 같은 ID면 에러 없이 덮어쓴다.
+	 * 부르는 곳이 늘어 새 상품 ID가 아닌 값이 들어올 수 있거나 대량 등록에서 SELECT가 문제가 되면 ListPrice에 Persistable을 구현한다.
 	 */
 	@Transactional
 	public void registerListPrice(Long productId, long amount) {
