@@ -63,3 +63,22 @@ export const auth = {
   login: (email: string, password: string) => call<Member>('/api/auth/login', 'POST', { email, password }),
   logout: () => call<null>('/api/auth/logout', 'POST'),
 }
+
+export type Brand = { id: number; name: string }
+
+export type ProductOption = { id: number; color: string; size: string }
+
+export type Product = { id: number; brandId: number; name: string; listPrice: number; options: ProductOption[] }
+
+export type RegisterProduct = {
+  brandId: number | null
+  name: string
+  listPrice: number | null
+  options: { color: string; size: string }[]
+}
+
+export const operator = {
+  brands: () => call<Brand[]>('/api/operator/brands'),
+  registerBrand: (name: string) => call<Brand>('/api/operator/brands', 'POST', { name }),
+  registerProduct: (product: RegisterProduct) => call<Product>('/api/operator/products', 'POST', product),
+}

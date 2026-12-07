@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { ApiFailure, auth, type Member } from './api'
+import OperatorConsole from './operator/OperatorConsole'
 import './styles.css'
 
 type Mode = 'login' | 'signup'
@@ -17,6 +18,11 @@ export default function App() {
   useEffect(() => {
     auth.me().then(setMember).catch(() => setMember(null))
   }, [])
+
+  // 운영자 화면은 운영자로 로그인했을 때만 띄운다. 실제 차단은 서버의 /api/operator/** 역할 검사가 한다
+  if (member?.role === 'OPERATOR') {
+    return <OperatorConsole member={member} onLoggedOut={() => setMember(null)} />
+  }
 
   return (
     <div className="page">
