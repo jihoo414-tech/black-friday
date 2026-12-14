@@ -48,6 +48,18 @@ class BrandApiTest extends ApiTest {
 	}
 
 	@Test
+	void 대소문자만_다른_이름도_409다() {
+		String token = operatorToken();
+		String name = uniqueName().toLowerCase();
+		registerBrand(token, name);
+
+		registerBrand(token, name.toUpperCase())
+				.expectStatus().isEqualTo(409)
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("CATALOG_DUPLICATE_BRAND_NAME");
+	}
+
+	@Test
 	void 이름이_비어_있으면_400이다() {
 		registerBrand(operatorToken(), "   ")
 				.expectStatus().isBadRequest()

@@ -21,12 +21,16 @@ public class BrandService {
 	private final Clock clock;
 
 	/**
-	 * 이름 중복은 미리 조회하지 않고 brand_name_uk 위반으로 판단한다.
-	 * 미리 조회하면 동시에 같은 이름이 들어올 때 둘 다 조회를 통과하고, 늦은 쪽이 키 위반으로 500이 된다.
+	 * 이름 중복은 미리 조회해서 막는다.
+	 * 동시에 같은 이름이 들어오면 둘 다 조회를 통과할 수 있다. 그때 늦은 쪽은 brand_name_uk 위반이 나는데,
+	 * 이를 500이 아닌 409로 바꾸려고 키 위반도 잡는다.
 	 */
 	@Transactional
 	public BrandResult register(String name) {
 		Brand brand = Brand.register(name, clock.instant());
+		if (brandRepository.existsByName(brand.getName())) {
+			throw new BusinessException(BrandErrorCode.DUPLICATE_BRAND_NAME);
+		}
 		try {
 			return BrandResult.from(brandRepository.saveAndFlush(brand));
 		} catch (DataIntegrityViolationException e) {

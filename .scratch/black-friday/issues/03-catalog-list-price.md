@@ -29,7 +29,7 @@
 - 운영자는 옵션 조합을 한 줄씩 입력한다.
 - 브랜드 이름은 중복될 수 없다. 상품은 등록할 때 브랜드 하나를 지정한다.
 - 상품 등록은 한 화면, 한 번 제출, API 하나(`POST /api/operator/products`)로 한다. 카탈로그 응용 서비스가 상품과 옵션을 저장하고, 같은 트랜잭션에서 가격 모듈의 공개 인터페이스를 불러 정가를 저장한다(카탈로그 → 가격). 정가 없는 상품은 생기지 않는다. 정가 변경(두 번째 세션)은 가격 모듈의 API로 한다.
-- 카탈로그 애그리거트는 Brand와 Product 둘. `ProductOption`은 Product 안의 엔티티(리포지토리 없음). Product는 Brand를 ID로 가리킨다. 상품 등록 때 브랜드가 없으면 `BRAND_NOT_FOUND`(404). 브랜드 이름 중복은 UNIQUE 키 위반을 도메인 에러로 바꾼다.
+- 카탈로그 애그리거트는 Brand와 Product 둘. `ProductOption`은 Product 안의 엔티티(리포지토리 없음). Product는 Brand를 ID로 가리킨다. 상품 등록 때 브랜드가 없으면 `BRAND_NOT_FOUND`(404). 브랜드 이름 중복은 미리 조회해 도메인 에러로 막고, 동시 요청으로 생기는 UNIQUE 키 위반도 같은 에러로 바꾼다.
 - API: `POST·GET /api/operator/brands`, `POST /api/operator/products`, `GET /api/products`, `GET /api/products/{id}`. 고객·비회원용 두 경로는 `SecurityConfig`의 공개 경로에 추가한다.
 - 고객 화면: 목록은 브랜드명·상품명·정가, 상세는 여기에 옵션(색상, 사이즈) 나열. 옵션을 고르는 UI는 06(장바구니)에서 만든다.
 - 운영자 화면: 운영자로 로그인하면 상단에 "브랜드 등록", "상품 등록" 링크가 보인다. 실제 차단은 서버 역할 검사가 맡는다.
@@ -41,7 +41,7 @@
 
 - 길이: 브랜드 이름 1~100자, 상품 이름 1~200자, 색상·사이즈 각 1~50자. 앞뒤 공백을 지운 뒤 `String.length()`로 센다(코드 포인트로 세지 않는다).
 - 옵션의 `color`, `size` 컬럼은 `utf8mb4_bin`(대소문자 구분). 자바의 `OptionSpec.equals`와 DB의 UNIQUE 키가 같은 기준으로 중복을 판단하게 한다. 그래서 "Black"과 "black"은 다른 옵션이다.
-- 브랜드 이름 중복은 미리 조회하지 않고 `saveAndFlush`의 키 위반을 잡아 409로 바꾼다. 미리 조회하면 동시에 같은 이름이 들어올 때 늦은 쪽이 500이 된다. 브랜드 이름은 MySQL 기본 정렬 규칙이라 대소문자만 다르면 같은 이름이다.
+- 브랜드 이름 중복은 서비스에서 `existsByName`으로 미리 조회해 409로 막는다. 규칙이 서비스에 드러나게 하려는 것이고, 등록은 드물어서 조회 한 번은 부담이 아니다. 동시에 같은 이름이 들어오면 둘 다 조회를 통과할 수 있으므로 `saveAndFlush`의 키 위반도 잡아 409로 바꾼다(빼면 늦은 쪽이 500이 된다). 운영자 행에 락을 거는 안은 운영자가 다르면 막지 못하고 모듈 경계를 넘어서 제외했다. 브랜드 이름은 MySQL 기본 정렬 규칙이라 대소문자만 다르면 같은 이름이다.
 - 브랜드 이름 검사는 요청 DTO가 아니라 `Brand`가 한다. 그래서 응답은 `INVALID_INPUT`이 아니라 `CATALOG_INVALID_BRAND_NAME`이다.
 - 패키지: `catalog.brand`, `catalog.product` 아래에 각각 `domain`, `application`, `presentation`을 둔다. 에러 코드는 `BrandErrorCode`, `ProductErrorCode`로 나누되 응답 코드는 둘 다 `CATALOG_` 접두어다.
 - `Product` → `ProductOption`은 단방향 `@OneToMany` + `@JoinColumn(product_id, nullable = false)`. 옵션은 Product를 통해서만 저장·조회하고(리포지토리 없음), 옵션 규칙(최소 1개, 같은 조합 없음)은 목록 전체를 보는 Product가 지킨다. 옵션 ID로 상품을 찾아야 하면 `select p from Product p join p.options o where o.id = :id`로 찾는다.
