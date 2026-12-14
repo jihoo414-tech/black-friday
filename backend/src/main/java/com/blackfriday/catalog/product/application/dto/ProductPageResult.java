@@ -1,5 +1,6 @@
 package com.blackfriday.catalog.product.application.dto;
 
+import com.blackfriday.catalog.product.domain.ProductSummary;
 import java.util.List;
 
 /**
@@ -8,6 +9,11 @@ import java.util.List;
  */
 public record ProductPageResult(List<Item> items, Long nextCursor) {
 
-	public record Item(Long id, String brandName, String name) {
+	/** 정가는 카탈로그가 갖지 않으므로(ADR-007) 가격 모듈에서 받아 붙인다. */
+	public record Item(Long id, String brandName, String name, long listPrice) {
+
+		public static Item of(ProductSummary summary, long listPrice) {
+			return new Item(summary.id(), summary.brandName(), summary.name(), listPrice);
+		}
 	}
 }

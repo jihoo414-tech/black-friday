@@ -14,6 +14,7 @@ import com.blackfriday.global.web.BusinessException;
 import com.blackfriday.pricing.PricingFacade;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,7 @@ public class ProductService {
 
 	/**
 	 * 최신 상품부터 한 페이지를 읽는다. size보다 하나 더 읽어서, 남는 하나가 있으면 다음 페이지가 있다고 본다.
-	 * TODO: 정가는 다음 단계에서 PricingFacade로 이 페이지 상품 ID만 한 번에 조회해 붙인다.
+	 * 정가는 이 페이지 상품 ID만 모아 PricingFacade로 한 번에 읽어 붙인다.
 	 */
 	@Transactional(readOnly = true)
 	public ProductPageResult getProducts(ProductListQuery query) {
@@ -53,10 +54,20 @@ public class ProductService {
 		boolean hasNext = rows.size() > query.size();
 		List<ProductSummary> page = hasNext ? rows.subList(0, query.size()) : rows;
 		Long nextCursor = hasNext ? page.getLast().id() : null;
+		Map<Long, Long> listPrices = pricingFacade.getListPrices(page.stream().map(ProductSummary::id).toList());
 		List<ProductPageResult.Item> items = page.stream()
-				.map(row -> new ProductPageResult.Item(row.id(), row.brandName(), row.name()))
+				.map(row -> ProductPageResult.Item.of(row, listPriceOf(listPrices, row.id())))
 				.toList();
 		return new ProductPageResult(items, nextCursor);
+	}
+
+	/** 상품 등록이 정가를 같은 트랜잭션에서 저장하므로, 정가가 없으면 데이터가 깨진 것이다. 숨기지 않고 500으로 드러낸다. */
+	private static long listPriceOf(Map<Long, Long> listPrices, Long productId) {
+		Long amount = listPrices.get(productId);
+		if (amount == null) {
+			throw new IllegalStateException("정가가 없는 상품입니다. productId=" + productId);
+		}
+		return amount;
 	}
 
 	/** null은 그대로 넘겨 Product가 OPTION_REQUIRED로 거절하게 한다. */
