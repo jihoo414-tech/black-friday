@@ -82,3 +82,20 @@ export const operator = {
   registerBrand: (name: string) => call<Brand>('/api/operator/brands', 'POST', { name }),
   registerProduct: (product: RegisterProduct) => call<Product>('/api/operator/products', 'POST', product),
 }
+
+export type ProductListItem = { id: number; brandName: string; name: string; listPrice: number }
+
+/** nextCursor가 null이면 더 볼 상품이 없다. 값은 해석하지 않고 다음 요청에 그대로 넘긴다. */
+export type ProductPage = { items: ProductListItem[]; nextCursor: string | null }
+
+export type ProductDetail = ProductListItem & { options: ProductOption[] }
+
+export const catalog = {
+  products: (cursor?: string) =>
+    call<ProductPage>(cursor === undefined ? '/api/products' : `/api/products?cursor=${encodeURIComponent(cursor)}`),
+  product: (id: string) => call<ProductDetail>(`/api/products/${encodeURIComponent(id)}`),
+}
+
+export function formatWon(amount: number): string {
+  return `${amount.toLocaleString('ko-KR')}원`
+}
