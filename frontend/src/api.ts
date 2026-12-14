@@ -63,3 +63,39 @@ export const auth = {
   login: (email: string, password: string) => call<Member>('/api/auth/login', 'POST', { email, password }),
   logout: () => call<null>('/api/auth/logout', 'POST'),
 }
+
+export type Brand = { id: number; name: string }
+
+export type ProductOption = { id: number; color: string; size: string }
+
+export type Product = { id: number; brandId: number; name: string; listPrice: number; options: ProductOption[] }
+
+export type RegisterProduct = {
+  brandId: number | null
+  name: string
+  listPrice: number | null
+  options: { color: string; size: string }[]
+}
+
+export const operator = {
+  brands: () => call<Brand[]>('/api/operator/brands'),
+  registerBrand: (name: string) => call<Brand>('/api/operator/brands', 'POST', { name }),
+  registerProduct: (product: RegisterProduct) => call<Product>('/api/operator/products', 'POST', product),
+}
+
+export type ProductListItem = { id: number; brandName: string; name: string; listPrice: number }
+
+/** nextCursor가 null이면 더 볼 상품이 없다. 값은 해석하지 않고 다음 요청에 그대로 넘긴다. */
+export type ProductPage = { items: ProductListItem[]; nextCursor: string | null }
+
+export type ProductDetail = ProductListItem & { options: ProductOption[] }
+
+export const catalog = {
+  products: (cursor?: string) =>
+    call<ProductPage>(cursor === undefined ? '/api/products' : `/api/products?cursor=${encodeURIComponent(cursor)}`),
+  product: (id: string) => call<ProductDetail>(`/api/products/${encodeURIComponent(id)}`),
+}
+
+export function formatWon(amount: number): string {
+  return `${amount.toLocaleString('ko-KR')}원`
+}

@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
@@ -24,11 +26,13 @@ class ProductApiTest extends ApiTest {
 	ListPriceRepository listPriceRepository;
 
 	String token;
+	String brandName;
 	Long brandId;
 
 	@BeforeEach
 	void setUp() {
 		token = operatorToken();
+		brandName = "브랜드-" + UUID.randomUUID();
 		brandId = registerBrand();
 	}
 
@@ -107,6 +111,136 @@ class ProductApiTest extends ApiTest {
 				.expectStatus().isForbidden();
 	}
 
+	// 상품 목록. 테스트끼리 DB를 공유하므로, 다른 테스트의 상품과 섞이지 않게 방금 등록한 상품 ID 바로 위를 cursor로 준다.
+
+	@Test
+	void 비회원이_최신_상품부터_브랜드명_상품명_정가를_본다() {
+		String olderName = uniqueName();
+		String newerName = uniqueName();
+		Long older = createdId(register(token, body(brandId, olderName, 139000L, List.of(option("Black", "260")))));
+		Long newer = createdId(register(token, body(brandId, newerName, 99000L, List.of(option("White", "FREE")))));
+
+		list("?cursor=" + (newer + 1) + "&size=2")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.items.length()").isEqualTo(2)
+				.jsonPath("$.data.items[0].id").isEqualTo(newer)
+				.jsonPath("$.data.items[0].brandName").isEqualTo(brandName)
+				.jsonPath("$.data.items[0].name").isEqualTo(newerName)
+				.jsonPath("$.data.items[0].listPrice").isEqualTo(99000)
+				.jsonPath("$.data.items[0].options").doesNotExist()
+				.jsonPath("$.data.items[1].id").isEqualTo(older)
+				.jsonPath("$.data.items[1].listPrice").isEqualTo(139000);
+	}
+
+	@Test
+	void cursor가_없으면_가장_최근_상품부터_본다() {
+		Long newest = createdId(register(token, body(brandId, uniqueName(), 139000L, List.of(option("Black", "260")))));
+
+		list("?size=1")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.items[0].id").isEqualTo(newest);
+	}
+
+	@Test
+	void nextCursor로_다음_페이지를_이어서_본다() {
+		Long first = createdId(register(token, body(brandId, uniqueName(), 139000L, List.of(option("Black", "260")))));
+		Long second = createdId(register(token, body(brandId, uniqueName(), 139000L, List.of(option("Black", "260")))));
+		Long third = createdId(register(token, body(brandId, uniqueName(), 139000L, List.of(option("Black", "260")))));
+
+		list("?cursor=" + (third + 1) + "&size=2")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.items.length()").isEqualTo(2)
+				.jsonPath("$.data.items[0].id").isEqualTo(third)
+				.jsonPath("$.data.items[1].id").isEqualTo(second)
+				.jsonPath("$.data.nextCursor").isEqualTo(String.valueOf(second));
+
+		list("?cursor=" + second + "&size=2")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.items[0].id").isEqualTo(first);
+	}
+
+	@Test
+	void 더_볼_상품이_없으면_빈_목록과_null_커서다() {
+		list("?cursor=1")
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.items.length()").isEqualTo(0)
+				.jsonPath("$.data.nextCursor").isEmpty();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"abc", "0", "-5", "007", "", "10000000000000000000"})
+	void cursor가_상품_ID_형식이_아니면_400이다(String cursor) {
+		list("?cursor=" + cursor)
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT")
+				.jsonPath("$.error.fields[0].field").isEqualTo("cursor");
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = {0, 101})
+	void size가_1에서_100_사이가_아니면_400이다(int size) {
+		list("?size=" + size)
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT")
+				.jsonPath("$.error.fields[0].field").isEqualTo("size");
+	}
+
+	// 상품 상세
+
+	@Test
+	void 비회원이_상세에서_브랜드명_상품명_정가_옵션을_등록_순으로_본다() {
+		String name = uniqueName();
+		Long id = createdId(register(token,
+				body(brandId, name, 139000L, List.of(option("White", "260"), option("Black", "260"), option("Black", "270")))));
+
+		detail(String.valueOf(id))
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.id").isEqualTo(id)
+				.jsonPath("$.data.brandName").isEqualTo(brandName)
+				.jsonPath("$.data.name").isEqualTo(name)
+				.jsonPath("$.data.listPrice").isEqualTo(139000)
+				.jsonPath("$.data.options.length()").isEqualTo(3)
+				.jsonPath("$.data.options[0].id").isNumber()
+				.jsonPath("$.data.options[0].color").isEqualTo("White")
+				.jsonPath("$.data.options[0].size").isEqualTo("260")
+				.jsonPath("$.data.options[1].color").isEqualTo("Black")
+				.jsonPath("$.data.options[2].size").isEqualTo("270");
+	}
+
+	@Test
+	void 없는_상품이면_404다() {
+		detail(String.valueOf(Long.MAX_VALUE))
+				.expectStatus().isNotFound()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("CATALOG_PRODUCT_NOT_FOUND");
+	}
+
+	@Test
+	void 상품_ID가_숫자가_아니면_400이다() {
+		detail("abc")
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT");
+	}
+
+	/** 로그인 쿠키 없이 부른다. */
+	private ResponseSpec list(String query) {
+		return api.get().uri("/api/products" + query).exchange();
+	}
+
+	/** 로그인 쿠키 없이 부른다. */
+	private ResponseSpec detail(String id) {
+		return api.get().uri("/api/products/" + id).exchange();
+	}
+
 	private ResponseSpec register(String accessToken, Map<String, Object> body) {
 		return api.post().uri("/api/operator/products")
 				.cookie("access_token", accessToken)
@@ -137,7 +271,7 @@ class ProductApiTest extends ApiTest {
 		return createdId(api.post().uri("/api/operator/brands")
 				.cookie("access_token", token)
 				.contentType(MediaType.APPLICATION_JSON)
-				.body(Map.of("name", "브랜드-" + UUID.randomUUID()))
+				.body(Map.of("name", brandName))
 				.exchange());
 	}
 

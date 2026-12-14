@@ -3,6 +3,10 @@ package com.blackfriday.pricing;
 import com.blackfriday.pricing.domain.Money;
 import com.blackfriday.pricing.listprice.domain.ListPrice;
 import com.blackfriday.pricing.listprice.domain.ListPriceRepository;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,5 +27,24 @@ public class PricingFacade {
 	@Transactional
 	public void registerListPrice(Long productId, long amount) {
 		listPriceRepository.save(ListPrice.register(productId, new Money(amount)));
+	}
+
+	/**
+	 * 상품 하나의 정가를 원 단위 금액으로 돌려준다. 가격 모듈은 상품이 있는지 모르므로,
+	 * 정가가 없을 때 그것이 잘못인지는 부르는 쪽이 판단한다.
+	 */
+	@Transactional(readOnly = true)
+	public Optional<Long> getListPrice(Long productId) {
+		return listPriceRepository.findById(productId).map(listPrice -> listPrice.getMoney().amount());
+	}
+
+	/**
+	 * 상품들의 정가를 쿼리 한 번으로 읽어 상품 ID → 원 단위 금액으로 돌려준다.
+	 * Money는 가격 모듈 밖으로 내보내지 않으므로 여기서 long으로 푼다. 정가가 없는 ID는 결과에 없다.
+	 */
+	@Transactional(readOnly = true)
+	public Map<Long, Long> getListPrices(Collection<Long> productIds) {
+		return listPriceRepository.findAllById(productIds).stream()
+				.collect(Collectors.toMap(ListPrice::getProductId, listPrice -> listPrice.getMoney().amount()));
 	}
 }

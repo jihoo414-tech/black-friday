@@ -30,7 +30,10 @@ class SecurityConfig {
 			pathPattern(HttpMethod.POST, "/api/auth/signup"),
 			pathPattern(HttpMethod.POST, "/api/auth/login"),
 			pathPattern(HttpMethod.POST, "/api/auth/refresh"),
-			pathPattern(HttpMethod.POST, "/api/auth/logout"));
+			pathPattern(HttpMethod.POST, "/api/auth/logout"),
+			// 비회원도 상품 목록·상세와 정가를 본다 (티켓 03)
+			pathPattern(HttpMethod.GET, "/api/products"),
+			pathPattern(HttpMethod.GET, "/api/products/{id}"));
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http,

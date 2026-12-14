@@ -30,6 +30,7 @@ public class Product {
 	private Instant createdAt;
 
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("id")
 	@JoinColumn(name = "product_id", nullable = false, updatable = false)
 	private List<ProductOption> options = new ArrayList<>();
 

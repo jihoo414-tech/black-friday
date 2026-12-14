@@ -1,6 +1,11 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { ApiFailure, auth, type Member } from './api'
+import OperatorConsole from './operator/OperatorConsole'
+import ProductDetailPage from './shop/ProductDetailPage'
+import ProductListPage from './shop/ProductListPage'
+import { LOGIN_HREF, PRODUCTS_HREF, useShopRoute } from './shop/routes'
 import './styles.css'
+import './shop/shop.css'
 
 type Mode = 'login' | 'signup'
 
@@ -13,13 +18,40 @@ const FIELD_HINTS: Record<string, string> = {
 export default function App() {
   // undefined: 아직 확인 중, null: 로그인 안 함
   const [member, setMember] = useState<Member | null>()
+  const route = useShopRoute()
 
   useEffect(() => {
     auth.me().then(setMember).catch(() => setMember(null))
   }, [])
 
+  function onLoggedIn(next: Member) {
+    setMember(next)
+    if (next.role === 'CUSTOMER') window.location.hash = PRODUCTS_HREF // 로그인했으면 매장으로 돌려보낸다
+  }
+
+  // 운영자 화면은 운영자로 로그인했을 때만 띄운다. 실제 차단은 서버의 /api/operator/** 역할 검사가 한다
+  if (member?.role === 'OPERATOR') {
+    return <OperatorConsole member={member} onLoggedOut={() => setMember(null)} />
+  }
+
+  // 상품 목록·상세는 비회원도 본다. 로그인 화면만 따로 행택 한 장을 건다
+  if (route.name !== 'login') {
+    return (
+      <div className="shop">
+        <ShopBar member={member} onLoggedOut={() => setMember(null)} />
+        <main className="shop-main">
+          {route.name === 'products' && <ProductListPage />}
+          {route.name === 'product' && <ProductDetailPage key={route.id} id={route.id} />}
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="page">
+      <a className="page-back" href={PRODUCTS_HREF}>
+        ← 상품 보러 가기
+      </a>
       <header className="headline">
         <h1>
           블랙
@@ -32,7 +64,7 @@ export default function App() {
         <section className="tag" aria-live="polite">
           <span className="tag-hole" aria-hidden="true" />
           {member === undefined && <p className="tag-status">로그인 상태를 확인하고 있습니다…</p>}
-          {member === null && <AuthForm onLoggedIn={setMember} />}
+          {member === null && <AuthForm onLoggedIn={onLoggedIn} />}
           {member && <Account member={member} onLoggedOut={() => setMember(null)} />}
         </section>
       </main>
@@ -170,5 +202,49 @@ function Account({ member, onLoggedOut }: { member: Member; onLoggedOut: () => v
         {pending ? '로그아웃 중…' : '로그아웃'}
       </button>
     </div>
+  )
+}
+
+/** 매장 위쪽 띠. 왼쪽은 상품 목록으로 가는 표지, 오른쪽은 로그인 상태다. */
+function ShopBar({ member, onLoggedOut }: { member: Member | null | undefined; onLoggedOut: () => void }) {
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function logout() {
+    setPending(true)
+    setError(undefined)
+    try {
+      await auth.logout()
+      onLoggedOut()
+    } catch (e) {
+      if (!(e instanceof ApiFailure)) throw e
+      setError(e.error.message)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <header className="shop-bar">
+      <a className="shop-mark" href={PRODUCTS_HREF}>
+        블랙프라이데이
+      </a>
+      <div className="shop-account">
+        {error && (
+          <p className="shop-account-error" role="alert">
+            {error}
+          </p>
+        )}
+        {member === null && <a href={LOGIN_HREF}>로그인 · 가입</a>}
+        {member && (
+          <>
+            <span className="shop-email">{member.email}</span>
+            <button type="button" onClick={logout} disabled={pending}>
+              {pending ? '로그아웃 중…' : '로그아웃'}
+            </button>
+          </>
+        )}
+      </div>
+    </header>
   )
 }

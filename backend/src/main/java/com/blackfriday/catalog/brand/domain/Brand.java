@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
-/** 상품을 파는 입점 브랜드. 이름 중복은 brand_name_uk가 막는다. */
+/** 상품을 파는 입점 브랜드. 이름 중복은 BrandService가 미리 조회해 막고, 동시 요청은 brand_name_uk가 막는다. */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
