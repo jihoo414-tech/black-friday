@@ -13,7 +13,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 	 * Product는 브랜드를 ID로만 가리키므로 Brand와 명시적으로 조인해 브랜드 이름을 함께 읽는다.
 	 */
 	@Query("""
-			select new com.blackfriday.catalog.product.domain.ProductS	ummary(p.id, b.name, p.name)
+			select new com.blackfriday.catalog.product.domain.ProductSummary(p.id, b.name, p.name)
 			from Product p
 			join Brand b on b.id = p.brandId
 			where :cursor is null or p.id < :cursor
