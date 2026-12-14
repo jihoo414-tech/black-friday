@@ -2,16 +2,20 @@ package com.blackfriday.catalog.product.application;
 
 import com.blackfriday.catalog.brand.domain.BrandErrorCode;
 import com.blackfriday.catalog.brand.domain.BrandRepository;
+import com.blackfriday.catalog.product.application.dto.ProductListQuery;
+import com.blackfriday.catalog.product.application.dto.ProductPageResult;
 import com.blackfriday.catalog.product.application.dto.ProductResult;
 import com.blackfriday.catalog.product.application.dto.RegisterProductCommand;
 import com.blackfriday.catalog.product.domain.OptionSpec;
 import com.blackfriday.catalog.product.domain.Product;
 import com.blackfriday.catalog.product.domain.ProductRepository;
+import com.blackfriday.catalog.product.domain.ProductSummary;
 import com.blackfriday.global.web.BusinessException;
 import com.blackfriday.pricing.PricingFacade;
 import java.time.Clock;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +41,22 @@ public class ProductService {
 				Product.register(command.brandId(), command.name(), toSpecs(command.options()), clock.instant()));
 		pricingFacade.registerListPrice(product.getId(), command.listPrice());
 		return ProductResult.of(product, command.listPrice());
+	}
+
+	/**
+	 * 최신 상품부터 한 페이지를 읽는다. size보다 하나 더 읽어서, 남는 하나가 있으면 다음 페이지가 있다고 본다.
+	 * TODO: 정가는 다음 단계에서 PricingFacade로 이 페이지 상품 ID만 한 번에 조회해 붙인다.
+	 */
+	@Transactional(readOnly = true)
+	public ProductPageResult getProducts(ProductListQuery query) {
+		List<ProductSummary> rows = productRepository.findPage(query.cursor(), Limit.of(query.size() + 1));
+		boolean hasNext = rows.size() > query.size();
+		List<ProductSummary> page = hasNext ? rows.subList(0, query.size()) : rows;
+		Long nextCursor = hasNext ? page.getLast().id() : null;
+		List<ProductPageResult.Item> items = page.stream()
+				.map(row -> new ProductPageResult.Item(row.id(), row.brandName(), row.name()))
+				.toList();
+		return new ProductPageResult(items, nextCursor);
 	}
 
 	/** null은 그대로 넘겨 Product가 OPTION_REQUIRED로 거절하게 한다. */
