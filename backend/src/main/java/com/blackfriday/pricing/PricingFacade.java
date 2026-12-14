@@ -5,6 +5,7 @@ import com.blackfriday.pricing.listprice.domain.ListPrice;
 import com.blackfriday.pricing.listprice.domain.ListPriceRepository;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,15 @@ public class PricingFacade {
 	@Transactional
 	public void registerListPrice(Long productId, long amount) {
 		listPriceRepository.save(ListPrice.register(productId, new Money(amount)));
+	}
+
+	/**
+	 * 상품 하나의 정가를 원 단위 금액으로 돌려준다. 가격 모듈은 상품이 있는지 모르므로,
+	 * 정가가 없을 때 그것이 잘못인지는 부르는 쪽이 판단한다.
+	 */
+	@Transactional(readOnly = true)
+	public Optional<Long> getListPrice(Long productId) {
+		return listPriceRepository.findById(productId).map(listPrice -> listPrice.getMoney().amount());
 	}
 
 	/**

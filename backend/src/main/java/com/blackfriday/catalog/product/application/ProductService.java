@@ -2,12 +2,14 @@ package com.blackfriday.catalog.product.application;
 
 import com.blackfriday.catalog.brand.domain.BrandErrorCode;
 import com.blackfriday.catalog.brand.domain.BrandRepository;
+import com.blackfriday.catalog.product.application.dto.ProductDetailResult;
 import com.blackfriday.catalog.product.application.dto.ProductListQuery;
 import com.blackfriday.catalog.product.application.dto.ProductPageResult;
 import com.blackfriday.catalog.product.application.dto.ProductResult;
 import com.blackfriday.catalog.product.application.dto.RegisterProductCommand;
 import com.blackfriday.catalog.product.domain.OptionSpec;
 import com.blackfriday.catalog.product.domain.Product;
+import com.blackfriday.catalog.product.domain.ProductErrorCode;
 import com.blackfriday.catalog.product.domain.ProductRepository;
 import com.blackfriday.catalog.product.domain.ProductSummary;
 import com.blackfriday.global.web.BusinessException;
@@ -59,6 +61,22 @@ public class ProductService {
 				.map(row -> ProductPageResult.Item.of(row, listPriceOf(listPrices, row.id())))
 				.toList();
 		return new ProductPageResult(items, nextCursor);
+	}
+
+	/**
+	 * 상품 하나와 옵션(등록 순)을 읽는다. 상품·옵션은 Product로, 브랜드 이름은 BrandRepository로,
+	 * 정가는 PricingFacade로 따로 읽어 합친다. 옵션은 지연 로딩이라 DTO로 바꿀 때 한 번 더 조회한다.
+	 */
+	@Transactional(readOnly = true)
+	public ProductDetailResult getProduct(Long id) {
+		Product product = productRepository.findById(id)
+				.orElseThrow(() -> new BusinessException(ProductErrorCode.PRODUCT_NOT_FOUND));
+		String brandName = brandRepository.findById(product.getBrandId())
+				.orElseThrow(() -> new IllegalStateException("브랜드가 없는 상품입니다. productId=" + id))
+				.getName();
+		long listPrice = pricingFacade.getListPrice(id)
+				.orElseThrow(() -> new IllegalStateException("정가가 없는 상품입니다. productId=" + id));
+		return ProductDetailResult.of(product, brandName, listPrice);
 	}
 
 	/** 상품 등록이 정가를 같은 트랜잭션에서 저장하므로, 정가가 없으면 데이터가 깨진 것이다. 숨기지 않고 500으로 드러낸다. */

@@ -192,9 +192,53 @@ class ProductApiTest extends ApiTest {
 				.jsonPath("$.error.fields[0].field").isEqualTo("size");
 	}
 
+	// 상품 상세
+
+	@Test
+	void 비회원이_상세에서_브랜드명_상품명_정가_옵션을_등록_순으로_본다() {
+		String name = uniqueName();
+		Long id = createdId(register(token,
+				body(brandId, name, 139000L, List.of(option("White", "260"), option("Black", "260"), option("Black", "270")))));
+
+		detail(String.valueOf(id))
+				.expectStatus().isOk()
+				.expectBody()
+				.jsonPath("$.data.id").isEqualTo(id)
+				.jsonPath("$.data.brandName").isEqualTo(brandName)
+				.jsonPath("$.data.name").isEqualTo(name)
+				.jsonPath("$.data.listPrice").isEqualTo(139000)
+				.jsonPath("$.data.options.length()").isEqualTo(3)
+				.jsonPath("$.data.options[0].id").isNumber()
+				.jsonPath("$.data.options[0].color").isEqualTo("White")
+				.jsonPath("$.data.options[0].size").isEqualTo("260")
+				.jsonPath("$.data.options[1].color").isEqualTo("Black")
+				.jsonPath("$.data.options[2].size").isEqualTo("270");
+	}
+
+	@Test
+	void 없는_상품이면_404다() {
+		detail(String.valueOf(Long.MAX_VALUE))
+				.expectStatus().isNotFound()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("CATALOG_PRODUCT_NOT_FOUND");
+	}
+
+	@Test
+	void 상품_ID가_숫자가_아니면_400이다() {
+		detail("abc")
+				.expectStatus().isBadRequest()
+				.expectBody()
+				.jsonPath("$.error.code").isEqualTo("INVALID_INPUT");
+	}
+
 	/** 로그인 쿠키 없이 부른다. */
 	private ResponseSpec list(String query) {
 		return api.get().uri("/api/products" + query).exchange();
+	}
+
+	/** 로그인 쿠키 없이 부른다. */
+	private ResponseSpec detail(String id) {
+		return api.get().uri("/api/products/" + id).exchange();
 	}
 
 	private ResponseSpec register(String accessToken, Map<String, Object> body) {

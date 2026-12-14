@@ -2,11 +2,13 @@ package com.blackfriday.catalog.product.presentation;
 
 import com.blackfriday.catalog.product.application.ProductService;
 import com.blackfriday.catalog.product.presentation.dto.ListParams;
+import com.blackfriday.catalog.product.presentation.dto.ProductDetailResponse;
 import com.blackfriday.catalog.product.presentation.dto.ProductListResponse;
 import com.blackfriday.global.web.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,5 +27,11 @@ public class ProductController {
 	@GetMapping
 	ApiResponse<ProductListResponse> getProducts(@Valid ListParams params) {
 		return ApiResponse.ok(ProductListResponse.from(productService.getProducts(params.toQuery())));
+	}
+
+	/** id가 숫자가 아니면 타입 변환 실패로 400, 없는 상품이면 404다. */
+	@GetMapping("/{id}")
+	ApiResponse<ProductDetailResponse> getProduct(@PathVariable Long id) {
+		return ApiResponse.ok(ProductDetailResponse.from(productService.getProduct(id)));
 	}
 }
